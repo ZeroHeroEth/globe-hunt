@@ -1,22 +1,20 @@
-# Globe Hunt (offline version)
+# Mission Control
 
-A hot-and-cold country guessing game that works with no internet after its first load.
+Space and Earth learning games that work offline after the first load.
 
-## Put it online (GitHub Pages)
+- **index.html**: Mission Control home screen and the grown-ups page (press and hold the button).
+- **globe.html**: Globe Hunt.
+- **word.html**: Word Scope (spelling).
+- **capsule.html**: the capsule machine and Space Album (real-fact cards).
+- **fuel.html**: Rocket Fuel (math).
+- **rover.html**: Mars Rover (logic and planning).
+- **shared.js / shared.css**: the shared ticket wallet, voice, sounds and look.
+- **pics.js / art.js / cards.js / rockets.js**: the pictures, fact cards and rocket designs.
 
-1. Create a new public GitHub repo, for example `globe-hunt`.
-2. Upload everything in this folder to the repo's root, keeping the `lib`, `fonts` and `icons` folders.
-3. In the repo, go to **Settings → Pages**, set **Source** to "Deploy from a branch", choose `main` and `/ (root)`, then **Save**.
-4. After a minute or two it's live at `https://<your-username>.github.io/globe-hunt/`.
+## Updating
 
-## Install it on the iPad
+1. Upload the changed files to the repo (Add file → Upload files) and commit.
+2. Raise the version in `sw.js` (for example `mission-control-v2` → `mission-control-v3`) and upload it too.
+3. On the iPad, on Wi-Fi: open the app, close it completely, and open it again.
 
-1. With the iPad on Wi-Fi, open the link in **Safari** and wait for the globe to appear (one time only).
-2. Tap **Share → Add to Home Screen**.
-3. From then on it opens from the home screen with no internet.
-
-## Updating later
-
-Change the files, then raise the version in `sw.js` (`globe-hunt-v1` → `globe-hunt-v2`) so the iPad picks up the new copy. The iPad needs Wi-Fi once to get the update; open the game, close it, and open it again.
-
-Tickets and unlocks are saved on the iPad, not online. Deleting the home screen icon or clearing Safari's website data erases them.
+Saved progress (tickets, unlocks, levels, cards) lives on the iPad and is kept through updates.

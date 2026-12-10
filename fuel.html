@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rocket Fuel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* VOICE: a cheerful launch engineer counting down with him.
+   IDEA: every right answer pumps fuel into a glass tank beside the rocket; a full tank means liftoff.
+   PICTURE: the problem card with counting pictures, next to the launch pad with the filling tank.
+   COLOUR and TYPE: night launch scene, cream panel, big round number buttons; Baloo 2.
+   LAYOUT: problem left, launch pad right on wide screens; stacked in portrait. */
+.top .back{padding:6px 14px}
+.lvchip{background:#2b8a3e;color:#fff}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);align-items:stretch}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="ic-star" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#f08c00"/></radialGradient>
+<radialGradient id="ic-pl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e5dbff"/><stop offset=".55" stop-color="#9775fa"/><stop offset="1" stop-color="#5f3dc4"/></radialGradient>
+<symbol id="i-star" viewBox="0 0 40 40"><path d="M20 3l5 10.6 11.6 1.2-8.7 7.8 2.5 11.4L20 28 9.6 34l2.5-11.4-8.7-7.8L15 13.6z" fill="url(#ic-star)" stroke="#c25e00" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="16" cy="14" rx="3" ry="1.6" fill="#fff" opacity=".7" transform="rotate(-30 16 14)"/></symbol>
+<symbol id="i-planet" viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="18" ry="5" fill="none" stroke="#ffc078" stroke-width="2.6" transform="rotate(-18 20 21)"/><circle cx="20" cy="20" r="11" fill="url(#ic-pl)"/><path d="M3 25q17 4 34-9" fill="none" stroke="#ffc078" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="16" cy="15" rx="3" ry="1.6" fill="#fff" opacity=".6" transform="rotate(-30 16 15)"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="top">
+  <a class="btn back" href="index.html" aria-label="Back to Mission Control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+  <h1>Rocket Fuel</h1>
+  <button class="chip lvchip" id="lvBtn" aria-label="Choose a mission"><span id="lvName">Mission 1</span></button>
+  <div class="chip" aria-label="Tickets"><span id="tsvg"></span><span data-tix>0</span></div>
+  <button class="btn sun" id="shopBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Shop</button>
+</header>
+<main>
+
+<style>
+.play{display:grid;gap:12px;align-content:start;justify-items:center;text-align:center}
+.q{font-size:clamp(48px,8vw,72px);font-weight:800;line-height:1;letter-spacing:2px;display:flex;align-items:center;gap:14px}
+.q .box{display:inline-grid;place-items:center;min-width:1.2em;height:1.15em;border-radius:16px;background:light-dark(#fff,#11142b);border:4px dashed var(--accent2);color:var(--accent)}
+.q .say{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0003;display:grid;place-items:center;flex:none}
+.q .say svg{width:28px;height:28px}
+.ask{font-size:22px;font-weight:800;color:var(--soft);min-height:30px}
+.aid{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;align-items:center;min-height:96px;max-width:620px;padding:10px;border-radius:20px;background:var(--panel2)}
+.aid.off{visibility:hidden}
+.grp{display:grid;grid-template-columns:repeat(5,44px);gap:6px}
+.ic{width:44px;height:44px;position:relative}
+.ic svg{width:100%;height:100%}
+.ic.gone svg{opacity:.3}
+.ic.gone::after{content:"";position:absolute;inset:6px;background:linear-gradient(45deg,#0000 44%,var(--bad) 44% 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,var(--bad) 44% 56%,#0000 56%)}
+.op{font-size:40px;font-weight:800;color:var(--soft)}
+.tf{display:grid;grid-template-columns:repeat(5,30px);gap:4px;padding:6px;border-radius:10px;background:light-dark(#fff,#11142b);border:3px solid var(--line)}
+.tf i{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line)}
+.tf i.a{background:radial-gradient(circle at 35% 30%,#ffe066,#f08c00);border:0}
+.tf i.b{background:radial-gradient(circle at 35% 30%,#b197fc,#5f3dc4);border:0}
+.tf i.x{background:radial-gradient(circle at 35% 30%,#ffe066,#f08c00);border:0;opacity:.3;position:relative}
+.tf i.x::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,#0000 42%,var(--bad) 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,var(--bad) 42% 58%,#0000 58%)}
+.tf i.q{border:2px dashed var(--accent);background:#ff6b3522}
+.choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.ch{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#74c0fc,#1c7ed6);color:#fff;font-size:44px;font-weight:800;box-shadow:0 6px 0 #11407a;transition:transform .08s}
+.ch:active{transform:translateY(4px);box-shadow:0 2px 0 #11407a}
+.ch.no{background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131);box-shadow:0 6px 0 #8f1414;animation:shake .45s;opacity:.55;pointer-events:none}
+.ch.ok{background:radial-gradient(circle at 35% 30%,#8ce99a,#2b8a3e);box-shadow:0 6px 0 #1b5e20}
+.ch.glow{animation:glow 1s infinite;background:radial-gradient(circle at 35% 30%,#ffd8a8,#f76707);box-shadow:0 6px 0 #a63c06}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes glow{50%{transform:scale(1.1)}}
+.msg{min-height:30px;font-weight:800;font-size:20px}
+.launchBtn{min-height:96px;padding:10px 46px;font-size:40px;border-radius:30px;box-shadow:0 8px 0 #a63c06;animation:glow 1.1s infinite}
+.launchBtn svg{width:46px;height:46px}
+.launchBtn[disabled]{animation:none}
+.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.done{background:var(--good)}.dots i.now{background:var(--accent2)}
+</style>
+<section class="panel play" aria-label="Math problem">
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="q" id="q" aria-live="polite"></div>
+  <div class="ask" id="ask"></div>
+  <div class="aid" id="aid"></div>
+  <div class="choices" id="choices"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <button class="btn" id="helpBtn">Show me</button>
+</section>
+
+<style>
+.scene{position:relative;border-radius:26px;overflow:hidden;min-height:340px;background:linear-gradient(#0b1033,#27307a 60%,#5b6bd6);box-shadow:0 6px 0 #0003}
+@media(min-width:900px){.scene{min-height:560px}}
+.scene svg.sky{position:absolute;inset:0;width:100%;height:100%}
+#rocketG{transition:transform 1.8s cubic-bezier(.5,0,.9,.6)}
+.scene.launch #rocketG{transform:translateY(-120%)}
+#liquid{transition:y .7s ease,height .7s ease}
+.shake{animation:rshake .12s infinite}
+@keyframes rshake{50%{transform:translateX(2px)}}
+</style>
+<section class="scene" id="scene" aria-label="Launch pad"><svg class="sky" id="sky" viewBox="0 0 300 420" preserveAspectRatio="xMidYMax meet"></svg></section>
+</main>
+</div>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pl{background:var(--panel2);border-radius:20px;padding:10px 6px;display:grid;justify-items:center;gap:4px;position:relative}
+.pl svg.patch{width:86px;height:86px}
+.pl b{font-size:16px;line-height:1.1}
+.pl .st{display:flex;gap:2px}.pl .st svg{width:20px;height:20px}
+.pl.locked{opacity:.5}
+.pl .lock{position:absolute;top:30px;width:34px;height:34px}
+.pl.cur{box-shadow:0 0 0 4px var(--accent2)}
+.res{text-align:center}
+.res .big{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.res .big svg{width:62px;height:62px}
+.res .earn{display:inline-flex;align-items:center;gap:6px;font-size:26px;font-weight:800;background:var(--panel2);border-radius:16px;padding:6px 16px}
+.res .earn svg{width:32px;height:32px}
+.res p{font-weight:700;color:var(--soft);margin:8px 0}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+</style>
+<div class="modal" id="mapM" role="dialog" aria-modal="true" aria-labelledby="mapT"><div class="card">
+  <button class="x" id="mapX" aria-label="Close">×</button>
+  <h3 id="mapT">Pick a mission</h3>
+  <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Get 2 stars on a mission to unlock the next one.</p>
+  <div class="map" id="map"></div>
+</div></div>
+<div class="modal" id="resM" role="dialog" aria-modal="true" data-sticky><div class="card res" id="res"></div></div>
+<div class="modal" id="shopM" role="dialog" aria-modal="true" aria-labelledby="shopT"><div class="card">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h3 id="shopT">Launch Shop</h3>
+  <div class="chip"><span id="tsvg2"></span><span data-tix>0</span>&nbsp;tickets</div>
+  <div class="tabs"><button data-tab="rockets" class="on">Rockets</button><button data-tab="trails">Trails</button><button data-tab="pads">Launch pads</button><button data-tab="fuels">Fuel colours</button></div>
+  <div class="items" id="items"></div>
+</div></div>
+
+<script src="shared.js"></script>
+<script src="rockets.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$('tsvg').innerHTML=MC.ticketSvg;$('tsvg2').innerHTML=MC.ticketSvg;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+// ---------- missions ----------
+const LV=[
+ {name:'Counting Stars',tag:'1-10',c:['#ffe066','#f08c00'],gen:()=>({t:'count',n:rnd(1,10)}),aid:1},
+ {name:'Adding to 5',tag:'+5',c:['#8ce99a','#2b8a3e'],gen:()=>{const a=rnd(1,4);return{t:'add',a,b:rnd(1,5-a)}},aid:1},
+ {name:'Adding to 10',tag:'+10',c:['#74c0fc','#1864ab'],gen:()=>{const a=rnd(1,9);return{t:'add',a,b:rnd(1,10-a)}}},
+ {name:'Take Away to 5',tag:'−5',c:['#ffa8a8','#c92a2a'],gen:()=>{const a=rnd(2,5);return{t:'sub',a,b:rnd(1,a)}},aid:1},
+ {name:'Take Away to 10',tag:'−10',c:['#ffc078','#d9480f'],gen:()=>{const a=rnd(4,10);return{t:'sub',a,b:rnd(1,a-1)}}},
+ {name:'Mix It Up',tag:'±10',c:['#e599f7','#862e9c'],gen:()=>Math.random()<.5?LV[2].gen():LV[4].gen()},
+ {name:'Adding to 20',tag:'+20',c:['#63e6be','#087f5b'],gen:()=>{const a=rnd(4,10);return{t:'add',a,b:rnd(Math.max(1,11-a),Math.min(10,20-a))}}},
+ {name:'Missing Numbers',tag:'?',c:['#b197fc','#4c1d95'],gen:()=>{const c=rnd(4,10),a=rnd(1,c-1);return{t:'miss',a,c}}}];
+const PER=6;
+const ans=p=>p.t==='count'?p.n:p.t==='add'?p.a+p.b:p.t==='sub'?p.a-p.b:p.c-p.a;
+const key=p=>p.t==='count'?`count:${p.n}`:p.t==='miss'?`miss:${p.a}:${p.c}`:`${p.t}:${p.a}:${p.b}`;
+const fromKey=k=>{const [t,x,y]=k.split(':');return t==='count'?{t,n:+x}:t==='miss'?{t,a:+x,c:+y}:{t,a:+x,b:+y}};
+const typesOf=lv=>({1:['count'],2:['add'],3:['add'],4:['sub'],5:['sub'],6:['add','sub'],7:['add'],8:['miss']})[lv];
+
+// ---------- shop catalog (10 / 15 / 20 tickets) ----------
+const PADS=[
+ {id:'classic',name:'Launch Field',p:0,g:['#3b4cc0','#2f3b8f']},
+ {id:'desert',name:'Desert',p:10,g:['#f4a443','#d9822b']},
+ {id:'ocean',name:'Ocean Platform',p:10,g:['#339af0','#0b4f9c']},
+ {id:'moon',name:'Moon Base',p:15,g:['#ced4da','#868e96']},
+ {id:'ice',name:'Ice Planet',p:15,g:['#f1f8ff','#a5d8ff']},
+ {id:'volcano',name:'Volcano',p:20,g:['#5c2b1e','#2b120c']},
+ {id:'candy',name:'Candy Land',p:20,g:['#ffc9de','#f783ac']}];
+const FUELS=[
+ {id:'green',name:'Green',p:0,c:['#b2f2bb','#40c057','#2b8a3e']},
+ {id:'blue',name:'Blue',p:10,c:['#d0ebff','#4dabf7','#1864ab']},
+ {id:'pink',name:'Pink',p:10,c:['#ffdeeb','#f783ac','#c2255c']},
+ {id:'lava',name:'Lava',p:15,c:['#fff3bf','#ff922b','#c92a2a']},
+ {id:'rainbow',name:'Rainbow',p:15,c:['#ff6b6b','#ffd43b','#51cf66','#4dabf7','#9775fa'],rainbow:1},
+ {id:'galaxy',name:'Galaxy',p:20,c:['#e599f7','#7048e8','#1d1a5c'],sparkle:1}];
+
+// ---------- saved progress ----------
+const KEY='mc-fuel-v1';
+const fresh=()=>({level:1,unlocked:1,stars:{},pads:['classic'],fuels:['green'],pad:'classic',fuel:'green',rockets:['classic'],trails:['fire'],rocket:'classic',trail:'fire',review:{},stats:{done:0,first:0,missed:{}}});
+let F=Object.assign(fresh(),MC.read(KEY)||{});F.stats=Object.assign(fresh().stats,F.stats||{});
+{const w=MC.read('mc-word-v1')||{};const merge=(a,b)=>[...new Set([...(a||[]),...(b||[])])];F.rockets=merge(F.rockets,w.rockets);F.trails=merge(F.trails,w.trails);
+ if(!F.movedRocket){if(w.rocket&&F.rockets.includes(w.rocket))F.rocket=w.rocket;if(w.trail&&F.trails.includes(w.trail))F.trail=w.trail;F.movedRocket=1}}
+const save=()=>MC.write(KEY,F);
+let PV=null;// {tab,id} while previewing a shop item, never saved
+const pick2=(t,k)=>PV&&PV.tab===t?PV.id:F[k];
+const redraw=()=>drawScene();
+const wordRocket=()=>[ROCKETS.find(r=>r.id===pick2('rockets','rocket'))||ROCKETS[0],TRAILS.find(t=>t.id===pick2('trails','trail'))||TRAILS[0]];
+
+// ---------- launch scene ----------
+function ground(pad,W=300){const g=`<defs><linearGradient id="gd-${pad.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pad.g[0]}"/><stop offset="1" stop-color="${pad.g[1]}"/></linearGradient></defs>`;
+  let x='';
+  if(pad.id==='desert')x='<path d="M0 360q60-30 120-6t100-14 80 10v70H0z" fill="#f8c37a" opacity=".8"/><path d="M250 372v-30m0 12h-10v-12m10 18h10v-14" stroke="#2b8a3e" stroke-width="7" stroke-linecap="round" fill="none"/>';
+  if(pad.id==='ocean')x='<path d="M0 392q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 20 0" stroke="#a5d8ff" stroke-width="3" fill="none"/><path d="M0 406q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 20 0" stroke="#74c0fc" stroke-width="3" fill="none"/><rect x="40" y="378" width="200" height="12" rx="3" fill="#868e96" stroke="#495057" stroke-width="2"/><path d="M60 390v30M220 390v30" stroke="#495057" stroke-width="6"/>';
+  if(pad.id==='moon')x='<ellipse cx="40" cy="398" rx="22" ry="6" fill="#868e96"/><ellipse cx="250" cy="392" rx="16" ry="4" fill="#868e96"/><circle cx="252" cy="80" r="26" fill="#4dabf7"/><path d="M236 70c8-6 16 2 20-4s14 4 10 12-16 2-20 10-12-10-10-18z" fill="#51cf66"/>';
+  if(pad.id==='ice')x='<path d="M10 372l14-30 12 30zM250 372l16-40 14 40z" fill="#e7f5ff" stroke="#a5d8ff" stroke-width="2"/><g fill="#fff">'+Array.from({length:14},(_,i)=>`<circle cx="${(i*47)%300}" cy="${(i*83)%330}" r="2"/>`).join('')+'</g>';
+  if(pad.id==='volcano')x='<path d="M200 380l40-70h20l40 70z" fill="#3b1a12"/><path d="M240 310h20l-4 8c-2 6-4 12-6 16-2-6-4-10-6-16z" fill="#ff6b35"/><path d="M238 304c-6-10 4-18 12-14 6-8 18-2 14 8" fill="#868e96" opacity=".8"/><path d="M0 396q40-6 80 0t80-2" stroke="#ff922b" stroke-width="3" fill="none" opacity=".7"/>';
+  if(pad.id==='candy')x='<path d="M30 380v-40M262 380v-46" stroke="#fff" stroke-width="5"/><circle cx="30" cy="334" r="16" fill="#ff8fab" stroke="#fff" stroke-width="4"/><circle cx="262" cy="328" r="18" fill="#74c0fc" stroke="#fff" stroke-width="4"/><path d="M22 330q8-8 16 0M252 324q10-8 20 0" stroke="#fff" stroke-width="3" fill="none"/>';
+  return `${g}<path d="M0 372q150-30 300 0v48H0z" fill="url(#gd-${pad.id})"/>${x}`}
+function fuelGrad(f,id){if(f.rainbow)return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${f.c.map((c,i)=>`<stop offset="${i/(f.c.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${f.c[0]}"/><stop offset=".45" stop-color="${f.c[1]}"/><stop offset="1" stop-color="${f.c[2]}"/></linearGradient>`}
+const curPad=()=>PADS.find(p=>p.id===pick2('pads','pad'))||PADS[0],curFuel=()=>FUELS.find(f=>f.id===pick2('fuels','fuel'))||FUELS[0];
+function drawScene(){const [r,t]=wordRocket(),f=curFuel(),lvl=R?R.fuel:0,h=150*lvl/PER;
+  const st=Array.from({length:40},(_,i)=>`<circle cx="${(i*73)%300}" cy="${(i*131)%300}" r="${i%5?1:1.8}" fill="#fff" opacity="${.4+(i%3)*.2}"/>`).join('');
+  $('sky').innerHTML=`<defs>${fuelGrad(f,'liq')}<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><clipPath id="tankC"><rect x="34" y="212" width="52" height="156" rx="14"/></clipPath></defs>
+   ${st}${ground(curPad())}
+   <rect x="110" y="382" width="90" height="14" rx="4" fill="#868e96" stroke="#2b2540" stroke-width="3"/>
+   <path d="M86 300h20v40h14" fill="none" stroke="#adb5bd" stroke-width="7" stroke-linejoin="round"/><path d="M86 300h20v40h14" fill="none" stroke="#e9ecef" stroke-width="2.5"/>
+   <rect x="30" y="206" width="60" height="168" rx="16" fill="#11163d" stroke="#2b2540" stroke-width="3"/>
+   <g clip-path="url(#tankC)"><rect id="liquid" x="34" y="${368-h}" width="52" height="${h}" fill="url(#liq)"/>${h>4?`<path d="M34 ${368-h}q13-5 26 0t26 0" fill="${f.c[0]}" opacity=".7"/>`:''}${f.sparkle&&h>10?Array.from({length:8},(_,i)=>`<circle cx="${40+(i*13)%42}" cy="${368-((i*29)%Math.max(8,h))}" r="1.6" fill="#fff"/>`).join(''):''}${h>20?`<circle cx="50" cy="${360-h*.3}" r="3" fill="#fff" opacity=".5"/><circle cx="66" cy="${362-h*.6}" r="2" fill="#fff" opacity=".5"/>`:''}</g>
+   <rect x="34" y="212" width="52" height="156" rx="14" fill="url(#glass)"/>
+   ${[1,2,3,4,5].map(i=>`<path d="M78 ${368-i*26}h8" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
+   <text x="60" y="198" text-anchor="middle" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16">FUEL</text>
+   <g id="rocketG"><g id="rkt" transform="translate(115 226)">${rocketSVG(r,t,R&&R.fuel>=PER?1.6:.45)}</g></g>`}
+
+// ---------- round ----------
+let R=null,P=null;
+function pick(lv){const ty=typesOf(lv);const rev=Object.keys(F.review).filter(k=>ty.includes(k.split(':')[0])).slice(0,2).map(fromKey);
+  const out=rev.slice();const seen=new Set(out.map(key));let guard=0;
+  while(out.length<PER&&guard++<200){const p=LV[lv-1].gen();if(!seen.has(key(p))){seen.add(key(p));out.push(p)}}
+  return MC.shuffle(out)}
+function startRound(lv){F.level=lv;save();R={lv,list:pick(lv),i:0,mistakes:0,fuel:0,streak:0,scaffold:0};MC.modal('mapM',false);MC.modal('resM',false);
+  $('lvName').textContent=`Mission ${lv}`;$('scene').classList.remove('launch');drawScene();next()}
+function next(){P=Object.assign({},R.list[R.i],{tries:0});P.ans=ans(P);
+  P.aidOn=!!LV[R.lv-1].aid||P.t==='count'||R.scaffold>0;if(R.scaffold>0)R.scaffold--;
+  const hi=P.ans>10||(P.t!=='count'&&Math.max(P.a||0,P.c||0)>10)?20:10;
+  const opts=new Set([P.ans]);let g=0;while(opts.size<(R.lv<=2?3:4)&&g++<50){const d=P.ans+[-2,-1,1,2,3,-3][rnd(0,5)];if(d>=0&&d<=hi)opts.add(d)}
+  P.opts=[...opts].sort((a,b)=>a-b);render();say()}
+function qText(p){const B='<span class="box">?</span>';
+  if(p.t==='count')return `<span>How many?</span>`;
+  if(p.t==='add')return `${p.a} + ${p.b} = ${B}`;
+  if(p.t==='sub')return `${p.a} − ${p.b} = ${B}`;
+  return `${p.a} + ${B} = ${p.c}`}
+function spoken(p){return p.t==='count'?'How many stars?':p.t==='add'?`${p.a} plus ${p.b}`:p.t==='sub'?`${p.a} take away ${p.b}`:`${p.a} plus what makes ${p.c}?`}
+const icon=(k,cls='')=>`<span class="ic ${cls}"><svg viewBox="0 0 40 40"><use href="#i-${k}"/></svg></span>`;
+function frames(cells){const out=[];for(let i=0;i<cells.length;i+=10)out.push(`<div class="tf">${cells.slice(i,i+10).map(c=>`<i class="${c}"></i>`).join('')}</div>`);return out.join('')}
+function aidHTML(p){
+  if(p.t==='count')return `<div class="grp" style="grid-template-columns:repeat(${Math.min(5,p.n)},44px)">${Array.from({length:p.n},()=>icon('star')).join('')}</div>`;
+  if(p.t==='add'){if(p.a+p.b<=10)return `<div class="grp" style="grid-template-columns:repeat(${Math.min(5,p.a)},44px)">${Array.from({length:p.a},()=>icon('star')).join('')}</div><span class="op">+</span><div class="grp" style="grid-template-columns:repeat(${Math.min(5,p.b)},44px)">${Array.from({length:p.b},()=>icon('planet')).join('')}</div>`;
+    const cells=[...Array(p.a).fill('a'),...Array(p.b).fill('b')];while(cells.length%10)cells.push('');return frames(cells)}
+  if(p.t==='sub')return `<div class="grp" style="grid-template-columns:repeat(${Math.min(5,p.a)},44px)">${Array.from({length:p.a},(_,i)=>icon('star',i>=p.a-p.b?'gone':'')).join('')}</div>`;
+  const cells=[...Array(p.a).fill('a'),...Array(p.c-p.a).fill('q')];while(cells.length%10)cells.push('');return frames(cells)}
+function render(){$('dots').innerHTML=R.list.map((_,i)=>`<i class="${i<R.i?'done':i===R.i?'now':''}"></i>`).join('');
+  $('q').innerHTML=`${qText(P)}<button class="say" id="sayBtn" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
+  $('sayBtn').onclick=say;
+  $('ask').textContent=P.t==='count'?'Count the stars':P.t==='miss'?'What number is missing?':'';
+  $('aid').innerHTML=aidHTML(P);$('aid').classList.toggle('off',!P.aidOn);
+  $('choices').dataset.a=P.ans;
+  $('choices').innerHTML=P.opts.map(v=>`<button class="ch" data-v="${v}">${v}</button>`).join('');$('msg').textContent='';$('msg').className='msg';
+  $('helpBtn').style.visibility=P.aidOn?'hidden':'visible'}
+function say(){MC.speak(spoken(P))}
+function showAid(){P.aidOn=true;$('aid').classList.remove('off');$('helpBtn').style.visibility='hidden';MC.speak(P.t==='sub'?'Count the stars that are left':P.t==='miss'?'Count the empty spots':'Let\'s count them all')}
+$('helpBtn').onclick=showAid;
+$('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||P.done)return;const v=+b.dataset.v;
+  if(v===P.ans){P.done=true;b.classList.add('ok');MC.tone('good');
+    const s=P.t==='count'?`${v} stars!`:P.t==='add'?`${P.a} plus ${P.b} is ${v}!`:P.t==='sub'?`${P.a} take away ${P.b} is ${v}!`:`${P.a} plus ${v} makes ${P.c}!`;
+    $('msg').textContent=['Yes!','Great job!','You got it!','Fuel added!'][rnd(0,3)];$('msg').className='msg ok';
+    if(P.t==='miss')$('q').querySelector('.box').textContent=v;else if(P.t!=='count')$('q').querySelector('.box').textContent=v;
+    MC.speak(s);setTimeout(done,1700);return}
+  P.tries++;R.mistakes++;b.classList.add('no');MC.tone('bad');$('msg').className='msg bad';
+  if(P.tries===1){$('msg').textContent='Not quite. Let\'s count!';if(!P.aidOn)showAid()}
+  else{$('msg').textContent='Try this one!';const c=$('choices').querySelector(`[data-v="${P.ans}"]`);if(c)c.classList.add('glow');MC.speak(`It's ${P.ans}`)}});
+function done(){const k=key(P),first=P.tries===0;F.stats.done++;
+  if(first){F.stats.first++;R.streak=0;if(k in F.review){F.review[k]++;if(F.review[k]>=2)delete F.review[k]}}
+  else{F.stats.missed[k]=(F.stats.missed[k]||0)+1;F.review[k]=0;R.streak++;if(R.streak>=3){R.scaffold=3;R.streak=0}}
+  save();R.fuel++;R.i++;drawScene();
+  if(R.i>=R.list.length){$('dots').innerHTML=R.list.map(()=>'<i class="done"></i>').join('');ready()}else setTimeout(next,300)}
+function ready(){$('q').innerHTML='Tank full!';$('ask').textContent='Get ready for liftoff';$('aid').classList.add('off');$('helpBtn').style.visibility='hidden';$('msg').textContent='';
+  $('choices').innerHTML='<button class="btn hot launchBtn" id="launchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 3 5 9 3 15H9C7 11 8 5 12 2z" fill="#fff"/><circle cx="12" cy="9" r="2" fill="#ff6b35"/><path d="M9 17l-3 4 4-1M15 17l3 4-4-1" fill="#fff"/></svg>Launch!</button>';
+  $('launchBtn').onclick=()=>{$('launchBtn').disabled=true;launch()};MC.speak('Tank full! Press launch!')}
+function launch(){$('rkt').classList.add('shake');MC.tone('crank');setTimeout(()=>{$('scene').classList.add('launch');MC.tone('win')},500);setTimeout(results,2300)}
+const starSvg=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?'#ffc233':'#dee2e6'}" stroke="${on?'#c77800':'#adb5bd'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+function results(){const m=R.mistakes,stars=m<=1?3:m<=3?2:1,tix=stars+1,lv=R.lv;F.stars[lv]=Math.max(F.stars[lv]||0,stars);let un='';
+  if(stars>=2&&lv===F.unlocked&&lv<LV.length){F.unlocked++;un=LV[lv].name}
+  save();MC.add(tix);MC.confetti();
+  $('res').innerHTML=`<h3>Liftoff! Mission ${lv} complete!</h3><div class="big">${[1,2,3].map(i=>starSvg(i<=stars)).join('')}</div><div class="earn">${MC.ticketSvg}+${tix} tickets</div>
+   <p>${un?`New mission unlocked: <b>${MC.esc(un)}</b>!`:stars<2&&lv===F.unlocked&&lv<LV.length?'Get 2 stars to unlock the next mission.':'Great math, astronaut!'}</p>
+   <div class="row">${un?`<button class="btn hot" id="rNext">Next mission</button>`:''}<button class="btn ${un?'':'hot'}" id="rAgain">Play again</button><button class="btn" id="rMap">Missions</button></div>`;
+  MC.modal('resM',true);MC.speak(`Liftoff! You got ${stars} star${stars>1?'s':''}!`);
+  if(un)$('rNext').onclick=()=>startRound(lv+1);$('rAgain').onclick=()=>startRound(lv);$('rMap').onclick=openMap}
+
+// ---------- mission map ----------
+const patch=(l,n)=>`<svg class="patch" viewBox="0 0 100 100"><defs><radialGradient id="pt${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${l.c[0]}"/><stop offset="1" stop-color="${l.c[1]}"/></radialGradient></defs><circle cx="50" cy="50" r="44" fill="url(#pt${n})" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="44" fill="none" stroke="#2b2540" stroke-width="2" stroke-dasharray="3 4"/><text x="50" y="${l.tag.length>3?60:64}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${l.tag.length>3?26:34}" fill="#fff" stroke="#2b2540" stroke-width="1.2">${l.tag}</text><ellipse cx="36" cy="28" rx="12" ry="5" fill="#fff" opacity=".45" transform="rotate(-25 36 28)"/></svg>`;
+const lockSvg='<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#495057"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#495057" stroke-width="2.6"/></svg>';
+function openMap(){MC.modal('resM',false);$('map').innerHTML=LV.map((l,i)=>{const n=i+1,lock=n>F.unlocked,s=F.stars[n]||0;
+  return `<button class="pl${lock?' locked':''}${n===F.level?' cur':''}" data-n="${n}"${lock?' disabled':''}>${lock?lockSvg:''}${patch(l,n)}<b>${n}. ${MC.esc(l.name)}</b><span class="st">${[1,2,3].map(k=>starSvg(k<=s)).join('')}</span></button>`}).join('');MC.modal('mapM',true)}
+$('map').addEventListener('click',e=>{const b=e.target.closest('.pl');if(b&&!b.disabled)startRound(+b.dataset.n)});
+$('lvBtn').onclick=openMap;
+$('mapX').onclick=()=>{MC.modal('mapM',false);if(!R||!R.list.length||R.i>=R.list.length)startRound(F.level)};
+$('mapM').addEventListener('click',e=>{if(e.target.id==='mapM')$('mapX').click()});
+
+// ---------- shop ----------
+let tab='rockets';
+const LIST={rockets:()=>ROCKETS,trails:()=>TRAILS,pads:()=>PADS,fuels:()=>FUELS},CUR={rockets:'rocket',trails:'trail',pads:'pad',fuels:'fuel'};
+function swatch(it){const [r,t]=wordRocket();
+  if(tab==='rockets')return `<div class="sw" style="background:linear-gradient(#0b1033,#3b4cc0)"><svg viewBox="0 -4 100 150">${rocketSVG(it,t,.5)}</svg></div>`;
+  if(tab==='trails')return `<div class="sw" style="background:linear-gradient(#0b1033,#3b4cc0)"><svg viewBox="0 -4 100 170">${rocketSVG(r,it,1)}</svg></div>`;
+  if(tab==='pads')return `<div class="sw" style="background:linear-gradient(#0b1033,#3b4cc0)"><svg viewBox="0 250 300 170" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%">${ground(it)}<rect x="110" y="382" width="90" height="14" rx="4" fill="#868e96" stroke="#2b2540" stroke-width="3"/></svg></div>`;
+  return `<div class="sw" style="background:linear-gradient(#0b1033,#3b4cc0)"><svg viewBox="0 0 60 90" style="height:86%;width:auto"><defs>${fuelGrad(it,'sw'+it.id)}</defs><rect x="8" y="6" width="44" height="78" rx="12" fill="#11163d" stroke="#2b2540" stroke-width="2.5"/><rect x="11" y="30" width="38" height="51" rx="9" fill="url(#sw${it.id})"/><rect x="11" y="9" width="38" height="72" rx="9" fill="#fff" opacity=".12"/></svg></div>`}
+function renderShop(){const arr=LIST[tab](),own=F[tab],cur=F[CUR[tab]];
+  $('items').innerHTML=arr.slice().sort((a,b)=>(a.prize?99:a.p)-(b.prize?99:b.p)).map(it=>{const has=own.includes(it.id),using=cur===it.id;
+    const b=using?'<button class="btn using" disabled>Using</button>':has?`<button class="btn own" data-use="${it.id}">Use</button>`:it.prize?`<div class="prize">Album prize: ${MC.esc(it.prize)}</div>`:`<button class="btn sun" data-buy="${it.id}"${MC.tickets()<it.p?' disabled':''}>${MC.ticketSvg}${it.p}</button>`;
+    return `<div class="item">${swatch(it)}<b>${MC.esc(it.name)}</b>${b}${using?'':MC.pvBtn(it.id)}</div>`}).join('');MC.paint()}
+$('shopBtn').onclick=()=>{if(PV){PV=null;MC.previewEnd();redraw()}renderShop();MC.modal('shopM',true)};
+function startPV(id){const t=tab,arr=LIST[t](),it=arr.find(x=>x.id===id),owned=F[t].includes(id);PV={tab:t,id};MC.modal('shopM',false);redraw();
+  MC.preview({name:it.name,price:it.p,owned,prize:it.prize,back:()=>{PV=null;redraw();renderShop();MC.modal('shopM',true)},
+    buy:()=>{PV=null;tab=t;if(!owned){if(!MC.spend(it.p)){redraw();return}F[t].push(id);MC.tone('win')}use(id)}})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderShop()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const arr=LIST[tab]();
+  if(b.dataset.buy){const it=arr.find(x=>x.id===b.dataset.buy);if(!MC.spend(it.p))return;F[tab].push(it.id);MC.tone('win');use(it.id)}else if(b.dataset.use)use(b.dataset.use);else if(b.dataset.pv)startPV(b.dataset.pv)});
+function use(id){F[CUR[tab]]=id;save();renderShop();if(!R||R.i<R.list.length||!$('scene').classList.contains('launch'))drawScene()}
+
+// ---------- start ----------
+save();$('lvName').textContent=`Mission ${F.level}`;drawScene();openMap();
+}
+</script>
+</body>
+</html>

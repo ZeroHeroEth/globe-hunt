@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mars Rover</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* VOICE: mission control for a little rover driver: plan, press Go, watch, fix.
+   IDEA: a top-down map of a planet's surface; the plan is a strip of arrow cards the rover follows.
+   PICTURE: the big map with craters, glowing crystals and the rover; the controls sit beside it.
+   COLOUR and TYPE: rusty Mars ground, cream control panel, chunky arrow buttons; Baloo 2.
+   LAYOUT: map left, controls right on wide screens; map on top in portrait. */
+.top .back{padding:6px 14px}
+.lvchip{background:#c2410c;color:#fff}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);align-items:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="btn back" href="index.html" aria-label="Back to Mission Control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+  <h1>Mars Rover</h1>
+  <button class="chip lvchip" id="lvBtn" aria-label="Choose a level"><span id="lvName">Level 1</span></button>
+  <div class="chip" aria-label="Tickets"><span id="tsvg"></span><span data-tix>0</span></div>
+  <button class="btn sun" id="shopBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Shop</button>
+</header>
+<main>
+
+<style>
+.boardWrap{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 #0003;background:#2b120c;aspect-ratio:1;max-height:calc(100vh - 110px);margin:0 auto;width:100%}
+.boardWrap svg{display:block;width:100%;height:100%}
+#rov{transition:transform .38s ease-in-out}
+#rovTurn{transition:transform .25s ease;transform-box:view-box;transform-origin:50px 50px}
+.bump{animation:bump .4s}
+@keyframes bump{30%{transform:translate(6px,-4px)}60%{transform:translate(-6px,3px)}}
+.dotsTop{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#0007;padding:6px 10px;border-radius:999px}
+.dotsTop i{width:14px;height:14px;border-radius:50%;background:#ffffff44}
+.dotsTop i.done{background:var(--good)}.dotsTop i.now{background:var(--accent2)}
+</style>
+<section class="boardWrap" id="bw" aria-label="Planet map"><svg id="board"></svg><div class="dotsTop" id="dots"></div></section>
+
+<style>
+.ctrl{display:grid;gap:12px;align-content:start}
+.goal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;line-height:1.2}
+.goal svg{width:46px;height:46px;flex:none}
+.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:68px;padding:8px;border-radius:18px;background:var(--panel2);box-shadow:inset 0 0 0 3px var(--line);align-content:flex-start}
+.prog .empty{color:var(--soft);font-weight:700;align-self:center;padding:0 6px}
+.cmd{position:relative;width:50px;height:50px;border-radius:14px;background:#4c6ef5;display:grid;place-items:center;box-shadow:0 3px 0 #2f44b8}
+.cmd svg{width:30px;height:30px}
+.cmd b{position:absolute;right:-6px;top:-8px;background:var(--accent2);color:#3a2400;border-radius:999px;font-size:14px;padding:0 6px;box-shadow:0 2px 0 #0003}
+.cmd.run{outline:4px solid var(--accent2)}
+.cmd.bad{background:var(--bad);box-shadow:0 3px 0 #8f1414;animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}}
+.pad{display:grid;grid-template-columns:repeat(3,74px);grid-template-rows:repeat(2,74px);gap:8px;justify-content:center}
+.ar{border-radius:20px;background:radial-gradient(circle at 35% 30%,#91a7ff,#4c6ef5);box-shadow:0 5px 0 #2f44b8;display:grid;place-items:center}
+.ar svg{width:42px;height:42px}
+.ar:active{transform:translateY(4px);box-shadow:0 1px 0 #2f44b8}
+.ar.glow{animation:glow 1s infinite;background:radial-gradient(circle at 35% 30%,#ffd8a8,#f76707);box-shadow:0 5px 0 #a63c06}
+@keyframes glow{50%{transform:scale(1.1)}}
+.ar.up{grid-column:2;grid-row:1}.ar.left{grid-column:1;grid-row:2}.ar.down{grid-column:2;grid-row:2}.ar.right{grid-column:3;grid-row:2}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tools .btn.glow{animation:glow 1s infinite;background:#ffd8a8}
+.gobtn{min-height:62px;font-size:24px;border-radius:20px;padding:6px 30px}
+.msg{min-height:30px;font-weight:800;font-size:19px;text-align:center}
+.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+</style>
+<section class="panel ctrl" aria-label="Rover controls">
+  <div class="goal" id="goal"></div>
+  <div class="prog" id="prog" aria-label="Your plan"></div>
+  <div class="pad" id="pad">
+    <button class="ar up" data-d="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v8H9v-8H5z" fill="#fff"/></svg></button>
+    <button class="ar left" data-d="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M4 12l8-7v4h8v6h-8v4z" fill="#fff"/></svg></button>
+    <button class="ar down" data-d="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 20l-7-8h4V4h6v8h4z" fill="#fff"/></svg></button>
+    <button class="ar right" data-d="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M20 12l-8 7v-4H4V9h8V5z" fill="#fff"/></svg></button>
+  </div>
+  <div class="tools"><button class="btn" id="undo">Undo</button><button class="btn" id="rep" hidden>Repeat ×2</button><button class="btn" id="clear">Clear</button><button class="btn" id="hint">Help me</button></div>
+  <button class="btn go gobtn" id="go">Go!</button>
+  <div class="msg" id="msg" aria-live="polite"></div>
+</section>
+</main>
+</div>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pl{background:var(--panel2);border-radius:20px;padding:10px 6px;display:grid;justify-items:center;gap:4px;position:relative}
+.pl svg.mini{width:96px;height:96px;border-radius:14px}
+.pl b{font-size:16px;line-height:1.1}.pl small{color:var(--soft);font-weight:700;font-size:13px;line-height:1.1}
+.pl .st{display:flex;gap:2px}.pl .st svg{width:20px;height:20px}
+.pl.locked{opacity:.5}.pl .lock{position:absolute;top:36px;width:34px;height:34px}
+.pl.cur{box-shadow:0 0 0 4px var(--accent2)}
+.res{text-align:center}
+.res .big{display:flex;justify-content:center;gap:8px;margin:8px 0}.res .big svg{width:62px;height:62px}
+.res .earn{display:inline-flex;align-items:center;gap:6px;font-size:26px;font-weight:800;background:var(--panel2);border-radius:16px;padding:6px 16px}.res .earn svg{width:32px;height:32px}
+.res p{font-weight:700;color:var(--soft);margin:8px 0}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+</style>
+<div class="modal" id="mapM" role="dialog" aria-modal="true" aria-labelledby="mapT"><div class="card">
+  <button class="x" id="mapX" aria-label="Close">×</button>
+  <h3 id="mapT">Pick a level</h3>
+  <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Get 2 stars on a level to unlock the next one.</p>
+  <div class="map" id="map"></div>
+</div></div>
+<div class="modal" id="resM" role="dialog" aria-modal="true" data-sticky><div class="card res" id="res"></div></div>
+<div class="modal" id="shopM" role="dialog" aria-modal="true" aria-labelledby="shopT"><div class="card">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h3 id="shopT">Rover Garage</h3>
+  <div class="chip"><span id="tsvg2"></span><span data-tix>0</span>&nbsp;tickets</div>
+  <div class="tabs"><button data-tab="skins" class="on">Rovers</button><button data-tab="lands">Planets</button><button data-tab="trails">Trails</button></div>
+  <div class="items" id="items"></div>
+</div></div>
+
+<script src="shared.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$('tsvg').innerHTML=MC.ticketSvg;$('tsvg2').innerHTML=MC.ticketSvg;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const DIR={up:[0,-1,0],right:[1,0,90],down:[0,1,180],left:[-1,0,270]};
+const ARROW={up:'<path d="M12 4l7 8h-4v8H9v-8H5z" fill="#fff"/>',left:'<path d="M4 12l8-7v4h8v6h-8v4z" fill="#fff"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z" fill="#fff"/>',right:'<path d="M20 12l-8 7v-4H4V9h8V5z" fill="#fff"/>'};
+
+// ---------- levels ----------
+const LV=[
+ {name:'First Drive',desc:'Go straight',n:5,type:'line',cr:0,s:1,len:[2,4]},
+ {name:'Turn Around',desc:'One turn',n:5,type:'turn',cr:0,s:1,len:[3,6]},
+ {name:'Crater Dodge',desc:'Go around craters',n:5,cr:3,s:1,len:[4,7],detour:1},
+ {name:'Crater Field',desc:'More craters',n:6,cr:6,s:1,len:[5,8],detour:1},
+ {name:'Two Crystals',desc:'Collect both',n:6,cr:4,s:2,len:[5,9]},
+ {name:'Repeat Power',desc:'Use Repeat ×2',n:6,cr:4,s:1,len:[6,9],rep:1},
+ {name:'Long Trip',desc:'Plan a long path',n:7,cr:9,s:1,len:[7,11],rep:1,detour:1},
+ {name:'Master Driver',desc:'Two crystals, many craters',n:7,cr:9,s:2,len:[8,13],rep:1}];
+const PER=3;
+
+// ---------- shop (10 / 15 / 20 tickets) ----------
+const SKINS=[
+ {id:'classic',name:'Explorer',p:0,body:['#ffffff','#ced4da'],panel:'#1c4fa0',wheel:'#495057'},
+ {id:'monster',name:'Monster Truck',p:10,body:['#ff8787','#c92a2a'],panel:'#343a40',wheel:'#212529',big:1},
+ {id:'ladybug',name:'Ladybug',p:10,body:['#ff6b6b','#a61e1e'],panel:'#1d1a33',wheel:'#212529',spots:1},
+ {id:'ice',name:'Ice Rover',p:15,body:['#e7f5ff','#74c0fc'],panel:'#1864ab',wheel:'#495057'},
+ {id:'fire',name:'Fire Rover',p:15,body:['#ffd43b','#f76707'],panel:'#c92a2a',wheel:'#343a40',flames:1},
+ {id:'gold',name:'Gold Rover',p:20,body:['#fff3bf','#f59f00'],panel:'#a35200',wheel:'#5c3d00'},
+ {id:'galaxy',name:'Galaxy Rover',p:20,body:['#b197fc','#4c1d95'],panel:'#1d1a5c',wheel:'#212529',sparkle:1}];
+const LANDS=[
+ {id:'mars',name:'Mars',p:0,g:['#e8754a','#b8431a'],speck:'#8f2d10'},
+ {id:'moon',name:'The Moon',p:10,g:['#dee2e6','#adb5bd'],speck:'#868e96'},
+ {id:'ice',name:'Ice Planet',p:15,g:['#f8fbff','#cfe8ff'],speck:'#a5d8ff'},
+ {id:'jungle',name:'Jungle Planet',p:15,g:['#8ce99a','#40c057'],speck:'#2b8a3e'},
+ {id:'candy',name:'Candy Planet',p:20,g:['#ffdeeb','#fcc2d7'],speck:'#f783ac'}];
+const TRAILS=[
+ {id:'tracks',name:'Tyre Tracks',p:0},{id:'feet',name:'Footprints',p:10},{id:'flowers',name:'Flowers',p:15},{id:'sparkles',name:'Sparkles',p:20},{id:'rainbow',name:'Rainbow',p:20}];
+
+// ---------- saved progress ----------
+const KEY='mc-rover-v1';
+const fresh=()=>({level:1,unlocked:1,stars:{},skins:['classic'],lands:['mars'],trails:['tracks'],skin:'classic',land:'mars',trail:'tracks',stats:{solved:0,first:0,crashes:0}});
+let V=Object.assign(fresh(),MC.read(KEY)||{});V.stats=Object.assign(fresh().stats,V.stats||{});
+const save=()=>MC.write(KEY,V);
+const cur=(arr,id)=>arr.find(x=>x.id===id)||arr[0];
+let PV=null;// {tab,id} while previewing a shop item, never saved
+const now=(t,k,arr)=>cur(arr,PV&&PV.tab===t?PV.id:V[k]);
+const redraw=()=>{if(Z)drawBoard()};
+
+// ---------- puzzle making ----------
+function solve(z,start,samples,craters,mask0=0){const N=z,goalMask=(1<<samples.length)-1,key=(x,y,m)=>(y*N+x)*8+m;
+  const bad=new Set(craters.map(([x,y])=>y*N+x));const sIdx=(x,y)=>samples.findIndex(s=>s[0]===x&&s[1]===y);
+  let m0=mask0;const i0=sIdx(start[0],start[1]);if(i0>=0)m0|=1<<i0;
+  const q=[[start[0],start[1],m0,[]]],seen=new Set([key(start[0],start[1],m0)]);
+  while(q.length){const [x,y,m,path]=q.shift();if(m===goalMask)return path;
+    for(const d of ['up','right','down','left']){const nx=x+DIR[d][0],ny=y+DIR[d][1];if(nx<0||ny<0||nx>=N||ny>=N||bad.has(ny*N+nx))continue;
+      let nm=m;const i=sIdx(nx,ny);if(i>=0)nm|=1<<i;const k=key(nx,ny,nm);if(seen.has(k))continue;seen.add(k);q.push([nx,ny,nm,[...path,d]])}}
+  return null}
+const turns=p=>p.reduce((t,d,i)=>t+(i&&d!==p[i-1]?1:0),0);
+function make(L){for(let tries=0;tries<4000;tries++){const N=L.n,cells=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)cells.push([x,y]);const pool=MC.shuffle(cells);
+  const start=pool.pop(),samples=[];for(let i=0;i<L.s;i++)samples.push(pool.pop());const craters=pool.slice(0,L.cr);
+  const path=solve(N,start,samples,craters);if(!path)continue;if(path.length<L.len[0]||path.length>L.len[1])continue;
+  if(L.type==='line'&&turns(path)!==0)continue;if(L.type==='turn'&&turns(path)!==1)continue;
+  if(L.detour){const direct=Math.abs(start[0]-samples[0][0])+Math.abs(start[1]-samples[0][1]);if(L.s===1&&path.length===direct&&tries<3000)continue}
+  if(L.rep&&!path.some((d,i)=>i&&d===path[i-1]))continue;
+  return {N,start,samples,craters,best:path}}
+  return null}
+
+// ---------- drawing ----------
+function roverSVG(sk){const w=sk.big?14:11;return `<g>
+  <defs><linearGradient id="rb-${sk.id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sk.body[0]}"/><stop offset="1" stop-color="${sk.body[1]}"/></linearGradient></defs>
+  ${[[18,22],[18,46],[18,70],[82,22],[82,46],[82,70]].map(([x,y])=>`<rect x="${x-w/2}" y="${y-8}" width="${w}" height="${sk.big?20:16}" rx="4" fill="${sk.wheel}"/><path d="M${x-w/2+2} ${y-4}h${w-4}M${x-w/2+2} ${y+1}h${w-4}" stroke="#ffffff33" stroke-width="2"/>`).join('')}
+  <rect x="24" y="18" width="52" height="66" rx="12" fill="url(#rb-${sk.id})" stroke="#2b2540" stroke-width="2.5"/>
+  <rect x="31" y="40" width="38" height="36" rx="5" fill="${sk.panel}"/><path d="M31 52h38M31 64h38M44 40v36M56 40v36" stroke="#ffffff44" stroke-width="1.5"/>
+  ${sk.spots?'<circle cx="34" cy="30" r="4" fill="#1d1a33"/><circle cx="66" cy="30" r="4" fill="#1d1a33"/>':''}
+  ${sk.flames?'<path d="M28 84c4-8 6-4 8-10 2 6 4 2 6 10M58 84c4-8 6-4 8-10 2 6 4 2 6 10" fill="#e03131"/>':''}
+  ${sk.sparkle?'<circle cx="34" cy="28" r="1.8" fill="#fff"/><circle cx="64" cy="31" r="1.4" fill="#fff"/><circle cx="50" cy="80" r="1.6" fill="#fff"/>':''}
+  <rect x="40" y="8" width="20" height="16" rx="6" fill="#495057" stroke="#2b2540" stroke-width="2"/>
+  <circle cx="45" cy="15" r="3.6" fill="#fff"/><circle cx="55" cy="15" r="3.6" fill="#fff"/><circle cx="45.6" cy="14" r="1.8" fill="#1d1a33"/><circle cx="55.6" cy="14" r="1.8" fill="#1d1a33"/>
+  <path d="M30 24c6-3 14-4 20-4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6" fill="none"/></g>`}
+const crystal=(cx,cy,got)=>`<g opacity="${got?.25:1}"><circle cx="${cx}" cy="${cy}" r="34" fill="url(#cglow)"/><ellipse cx="${cx}" cy="${cy+18}" rx="22" ry="7" fill="#0004"/><path d="M${cx-16} ${cy+16}l6-20 10-10 10 10 6 20z" fill="#868e96" stroke="#2b2540" stroke-width="2"/><path d="M${cx-6} ${cy+10}l2-24 6-10 6 10 2 24z" fill="url(#cry)" stroke="#1864ab" stroke-width="2"/><path d="M${cx+6} ${cy+12}l6-16 6 4-2 14z" fill="url(#cry)" stroke="#1864ab" stroke-width="1.5"/><path d="M${cx-2} ${cy-14}l2 16" stroke="#fff" stroke-width="2" opacity=".7"/></g>`;
+const crater=(cx,cy)=>`<g><circle cx="${cx}" cy="${cy}" r="38" fill="#0002"/><circle cx="${cx}" cy="${cy}" r="33" fill="url(#crat)"/><path d="M${cx-30} ${cy-6}a31 31 0 0 1 56-14" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/></g>`;
+function trailMark(t,x,y,d,i){const cx=x*100+50,cy=y*100+50;
+  if(t==='tracks')return `<g opacity=".45" transform="rotate(${DIR[d][2]} ${cx} ${cy})"><path d="M${cx-24} ${cy-40}v80M${cx+24} ${cy-40}v80" stroke="#2b2540" stroke-width="8" stroke-dasharray="6 6"/></g>`;
+  if(t==='feet')return `<g transform="rotate(${DIR[d][2]} ${cx} ${cy})" fill="#2b254088"><ellipse cx="${cx-10}" cy="${cy+10}" rx="7" ry="11"/><ellipse cx="${cx+10}" cy="${cy-14}" rx="7" ry="11"/></g>`;
+  if(t==='flowers')return `<g>${[0,72,144,216,288].map(a=>`<ellipse cx="${cx}" cy="${cy-9}" rx="6" ry="9" fill="${['#f783ac','#ffd43b','#74c0fc'][i%3]}" transform="rotate(${a} ${cx} ${cy})"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="5" fill="#fff3bf"/></g>`;
+  if(t==='sparkles')return `<g fill="#fff">${[[-16,-10,4],[12,8,5],[-4,18,3],[18,-18,3]].map(([dx,dy,r])=>`<path d="M${cx+dx} ${cy+dy-r*2}l${r*.5} ${r*1.5} ${r*1.5} ${r*.5}-${r*1.5} ${r*.5}-${r*.5} ${r*1.5}-${r*.5}-${r*1.5}-${r*1.5}-${r*.5} ${r*1.5}-${r*.5}z" fill="${['#fff','#ffe066'][i%2]}"/>`).join('')}</g>`;
+  return `<circle cx="${cx}" cy="${cy}" r="16" fill="${['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa'][i%6]}" opacity=".75"/>`}
+function landBG(l,N,id){return `<defs><radialGradient id="${id}" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="${l.g[0]}"/><stop offset="1" stop-color="${l.g[1]}"/></radialGradient></defs><rect width="${N*100}" height="${N*100}" fill="url(#${id})"/>${Array.from({length:N*N*2},(_,i)=>`<circle cx="${(i*137)%(N*100)}" cy="${(i*89+i*i*7)%(N*100)}" r="${2+i%4}" fill="${l.speck}" opacity=".35"/>`).join('')}`}
+
+// ---------- round state ----------
+let R=null,Z=null,prog=[],running=false,trail=[];
+function startRound(lv){V.level=lv;save();R={lv,i:0,fails:0,hints:0,firstTry:true};MC.modal('mapM',false);MC.modal('resM',false);$('lvName').textContent=`Level ${lv}`;$('rep').hidden=!LV[lv-1].rep;newPuzzle()}
+function newPuzzle(){Z=make(LV[R.lv-1]);Z.pos=Z.start.slice();Z.got=0;Z.head='up';prog=[];trail=[];R.pfails=0;Z.samples.forEach((s,i)=>{if(s[0]===Z.start[0]&&s[1]===Z.start[1])Z.got|=1<<i});
+  drawBoard();renderProg();renderGoal();msg('');MC.speak(Z.samples.length>1?'Drive to both crystals!':'Drive the rover to the crystal!')}
+function renderGoal(){const two=Z.samples.length>1;$('goal').innerHTML=`<svg viewBox="0 0 100 100"><defs>${defs()}</defs>${crystal(50,56,false)}</svg><span>${two?'Collect both crystals!':'Drive to the crystal!'}<br><small style="color:var(--soft);font-size:15px">Tap arrows to make a plan, then press Go.</small></span>`}
+const defs=()=>`<radialGradient id="cglow"><stop offset=".3" stop-color="#99e9f2" stop-opacity=".7"/><stop offset="1" stop-color="#99e9f2" stop-opacity="0"/></radialGradient><linearGradient id="cry" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3fafc"/><stop offset=".5" stop-color="#66d9e8"/><stop offset="1" stop-color="#1c7ed6"/></linearGradient><radialGradient id="crat" cx=".55" cy=".6" r=".7"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".75" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></radialGradient>`;
+function drawBoard(){const N=Z.N,l=now('lands','land',LANDS),sk=now('skins','skin',SKINS),tr=now('trails','trail',TRAILS).id;
+  const demo=PV&&PV.tab==='trails'&&!trail.length?(()=>{let [x,y]=Z.start;return Z.best.slice(0,3).map(d=>{const m=[x,y,d];x+=DIR[d][0];y+=DIR[d][1];return m})})():trail;const b=$('board');b.setAttribute('viewBox',`0 0 ${N*100} ${N*100}`);
+  b.innerHTML=`<defs>${defs()}</defs>${landBG(l,N,'land')}
+   <g stroke="#ffffff" stroke-opacity=".18" stroke-width="2">${Array.from({length:N-1},(_,i)=>`<path d="M${(i+1)*100} 0v${N*100}M0 ${(i+1)*100}h${N*100}"/>`).join('')}</g>
+   <g id="trail">${demo.map((t,i)=>trailMark(tr,t[0],t[1],t[2],i)).join('')}</g>
+   ${Z.craters.map(([x,y])=>crater(x*100+50,y*100+50)).join('')}
+   ${Z.samples.map(([x,y],i)=>crystal(x*100+50,y*100+50,Z.got&(1<<i))).join('')}
+   <g id="rov" style="transform:translate(${Z.pos[0]*100}px,${Z.pos[1]*100}px)"><g id="rovTurn" style="transform:rotate(${DIR[Z.head][2]}deg)">${roverSVG(sk)}</g></g>`;
+  $('dots').innerHTML=Array.from({length:PER},(_,i)=>`<i class="${i<R.i?'done':i===R.i?'now':''}"></i>`).join('')}
+function renderProg(active=-1,bad=-1){$('prog').innerHTML=prog.length?prog.map((c,i)=>`<span class="cmd${i===active?' run':''}${i===bad?' bad':''}"><svg viewBox="0 0 24 24">${ARROW[c.d]}</svg>${c.n>1?`<b>×${c.n}</b>`:''}</span>`).join(''):'<span class="empty">Your plan goes here</span>'}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
+function clearGlow(){document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b||running)return;if(prog.length>=12){msg('That plan is long enough. Press Go!');return}clearGlow();prog.push({d:b.dataset.d,n:1});MC.tone('tick');renderProg();resetRover()});
+$('undo').onclick=()=>{if(running)return;clearGlow();prog.pop();renderProg();resetRover()};
+$('clear').onclick=()=>{if(running)return;clearGlow();prog=[];renderProg();resetRover()};
+$('rep').onclick=()=>{if(running||!prog.length)return;const c=prog[prog.length-1];c.n=c.n>=3?1:c.n+1;MC.tone('tick');renderProg();resetRover()};
+function resetRover(){if(Z.pos[0]===Z.start[0]&&Z.pos[1]===Z.start[1]&&!trail.length)return;Z.pos=Z.start.slice();Z.head='up';Z.got=0;Z.samples.forEach((s,i)=>{if(s[0]===Z.start[0]&&s[1]===Z.start[1])Z.got|=1<<i});trail=[];drawBoard()}
+// simulate a plan: returns {ok, pos, got, crashAt}
+function sim(p){let [x,y]=Z.start,got=0;Z.samples.forEach((s,i)=>{if(s[0]===x&&s[1]===y)got|=1<<i});
+  for(let i=0;i<p.length;i++)for(let k=0;k<p[i].n;k++){const nx=x+DIR[p[i].d][0],ny=y+DIR[p[i].d][1];
+    if(nx<0||ny<0||nx>=Z.N||ny>=Z.N||Z.craters.some(c=>c[0]===nx&&c[1]===ny))return{ok:false,x,y,got,crashAt:i};
+    x=nx;y=ny;Z.samples.forEach((s,j)=>{if(s[0]===x&&s[1]===y)got|=1<<j})}
+  return{ok:true,x,y,got}}
+$('hint').onclick=()=>{if(running)return;clearGlow();R.hints++;const s=sim(prog);
+  if(!s.ok){$('undo').classList.add('glow');msg('Something is in the way. Tap Undo.');MC.speak('Something is in the way. Tap undo.');return}
+  const rest=solve(Z.N,[s.x,s.y],Z.samples,Z.craters,s.got);
+  if(!rest||!rest.length){$('go').classList.add('glow');msg('Your plan works. Press Go!');MC.speak('Your plan works. Press go!');return}
+  const b=document.querySelector(`.ar[data-d="${rest[0]}"]`);b.classList.add('glow');msg(`Try ${rest[0]}!`);MC.speak(`Try ${rest[0]}`)};
+$('go').onclick=run;
+async function run(){if(running)return;if(!prog.length){msg('Tap the arrows to make a plan first.','bad');return}clearGlow();running=true;resetRoverHard();msg('');
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));const rov=()=>$('rov'),turn=()=>$('rovTurn');
+  for(let i=0;i<prog.length;i++){renderProg(i);for(let k=0;k<prog[i].n;k++){const d=prog[i].d,[dx,dy]=DIR[d];
+      if(Z.head!==d){Z.head=d;let cur=parseFloat((turn().style.transform.match(/-?[\d.]+/)||[0])[0]),tgt=DIR[d][2];let diff=((tgt-cur)%360+540)%360-180;turn().style.transform=`rotate(${cur+diff}deg)`;await wait(260)}
+      const nx=Z.pos[0]+dx,ny=Z.pos[1]+dy;
+      if(nx<0||ny<0||nx>=Z.N||ny>=Z.N||Z.craters.some(c=>c[0]===nx&&c[1]===ny)){
+        rov().style.transform=`translate(${Z.pos[0]*100+dx*30}px,${Z.pos[1]*100+dy*30}px)`;await wait(220);rov().style.transform=`translate(${Z.pos[0]*100}px,${Z.pos[1]*100}px)`;
+        MC.tone('bad');renderProg(-1,i);fail(nx<0||ny<0||nx>=Z.N||ny>=Z.N?'Oops! That is the edge of the map.':'Bump! A crater is in the way.');return}
+      trail.push([Z.pos[0],Z.pos[1],d]);$('trail').insertAdjacentHTML('beforeend',trailMark(V.trail,Z.pos[0],Z.pos[1],d,trail.length));
+      Z.pos=[nx,ny];rov().style.transform=`translate(${nx*100}px,${ny*100}px)`;MC.tone('tick');await wait(400);
+      Z.samples.forEach((s,j)=>{if(s[0]===nx&&s[1]===ny&&!(Z.got&(1<<j))){Z.got|=1<<j;MC.tone('pop');drawBoard()}})}}
+  renderProg();const all=(1<<Z.samples.length)-1;
+  if(Z.got===all)win();else fail(Z.samples.length>1&&Z.got?'One crystal left! Add more steps.':'So close! The rover stopped before the crystal.')}
+function resetRoverHard(){Z.pos=Z.start.slice();Z.head='up';Z.got=0;Z.samples.forEach((s,i)=>{if(s[0]===Z.start[0]&&s[1]===Z.start[1])Z.got|=1<<i});trail=[];drawBoard()}
+function fail(t){running=false;R.fails++;R.pfails++;R.firstTry=false;V.stats.crashes++;save();msg(t+' Fix your plan and try again.','bad');MC.speak(t);
+  if(R.pfails>=2)setTimeout(()=>{if(!running)$('hint').click()},900)}
+function win(){running=false;MC.tone('good');V.stats.solved++;if(R.pfails===0)V.stats.first++;save();msg(['Crystal found!','Great driving!','Mission success!'][rnd(0,2)],'ok');MC.speak('Crystal found!');
+  R.i++;setTimeout(()=>{if(R.i>=PER)results();else newPuzzle()},1500)}
+const starSvg=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?'#ffc233':'#dee2e6'}" stroke="${on?'#c77800':'#adb5bd'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+function results(){const m=R.fails+R.hints,stars=m<=1?3:m<=3?2:1,tix=stars+1,lv=R.lv;V.stars[lv]=Math.max(V.stars[lv]||0,stars);let un='';
+  if(stars>=2&&lv===V.unlocked&&lv<LV.length){V.unlocked++;un=LV[lv].name}
+  save();MC.add(tix);MC.confetti();
+  $('res').innerHTML=`<h3>Level ${lv} complete!</h3><div class="big">${[1,2,3].map(i=>starSvg(i<=stars)).join('')}</div><div class="earn">${MC.ticketSvg}+${tix} tickets</div>
+   <p>${un?`New level unlocked: <b>${MC.esc(un)}</b>!`:stars<2&&lv===V.unlocked&&lv<LV.length?'Get 2 stars to unlock the next level.':'Expert driving, astronaut!'}</p>
+   <div class="row">${un?`<button class="btn hot" id="rNext">Next level</button>`:''}<button class="btn ${un?'':'hot'}" id="rAgain">Play again</button><button class="btn" id="rMap">Levels</button></div>`;
+  MC.modal('resM',true);MC.speak(`You got ${stars} star${stars>1?'s':''}!`);
+  if(un)$('rNext').onclick=()=>startRound(lv+1);$('rAgain').onclick=()=>startRound(lv);$('rMap').onclick=openMap}
+
+// ---------- level map ----------
+const lockSvg='<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#495057"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#495057" stroke-width="2.6"/></svg>';
+function mini(n,i){const l=cur(LANDS,V.land),N=4;const cr=[[1,1],[2,3],[3,0]].slice(0,Math.min(3,Math.ceil(LV[i].cr/3)));
+  return `<svg class="mini" viewBox="0 0 400 400"><defs>${defs()}</defs>${landBG(l,N,'ml'+n)}${cr.map(([x,y])=>crater(x*100+50,y*100+50)).join('')}${crystal(350,350,false)}${LV[i].s>1?crystal(350,50,false):''}<g transform="translate(0 300)">${roverSVG(cur(SKINS,V.skin)).replace(/rb-/g,'rbm'+n+'-')}</g>${LV[i].rep?'<text x="200" y="230" text-anchor="middle" font-size="90" font-weight="800" fill="#fff" stroke="#2b2540" stroke-width="5" font-family="Baloo 2,sans-serif">×2</text>':''}</svg>`}
+function openMap(){MC.modal('resM',false);$('map').innerHTML=LV.map((l,i)=>{const n=i+1,lock=n>V.unlocked,s=V.stars[n]||0;
+  return `<button class="pl${lock?' locked':''}${n===V.level?' cur':''}" data-n="${n}"${lock?' disabled':''}>${lock?lockSvg:''}${mini(n,i)}<b>${n}. ${MC.esc(l.name)}</b><small>${MC.esc(l.desc)}</small><span class="st">${[1,2,3].map(k=>starSvg(k<=s)).join('')}</span></button>`}).join('');MC.modal('mapM',true)}
+$('map').addEventListener('click',e=>{const b=e.target.closest('.pl');if(b&&!b.disabled)startRound(+b.dataset.n)});
+$('lvBtn').onclick=openMap;
+$('mapX').onclick=()=>{MC.modal('mapM',false);if(!R)startRound(V.level)};
+$('mapM').addEventListener('click',e=>{if(e.target.id==='mapM')$('mapX').click()});
+
+// ---------- garage (shop) ----------
+let tab='skins';
+function swatch(it){if(tab==='skins')return `<div class="sw" style="background:${cur(LANDS,V.land).g[1]}"><svg viewBox="0 0 100 100">${roverSVG(it).replace(/rb-/g,'rbs-')}</svg></div>`;
+  if(tab==='lands')return `<div class="sw"><svg viewBox="0 0 200 200" style="width:100%;height:100%">${landBG(it,2,'sl'+it.id)}<defs>${defs()}</defs>${crater(50,150)}${crystal(150,60,false)}</svg></div>`;
+  return `<div class="sw" style="background:${cur(LANDS,V.land).g[1]}"><svg viewBox="0 0 300 100" style="width:100%;height:auto">${[0,1,2].map(i=>trailMark(it.id,i,0,'right',i)).join('')}</svg></div>`}
+function renderShop(){const arr=tab==='skins'?SKINS:tab==='lands'?LANDS:TRAILS,own=V[tab],cv=tab==='skins'?V.skin:tab==='lands'?V.land:V.trail;
+  $('items').innerHTML=arr.slice().sort((a,b)=>a.p-b.p).map(it=>{const has=own.includes(it.id),using=cv===it.id;
+    const b=using?'<button class="btn using" disabled>Using</button>':has?`<button class="btn own" data-use="${it.id}">Use</button>`:`<button class="btn sun" data-buy="${it.id}"${MC.tickets()<it.p?' disabled':''}>${MC.ticketSvg}${it.p}</button>`;
+    return `<div class="item">${swatch(it)}<b>${MC.esc(it.name)}</b>${b}${using?'':MC.pvBtn(it.id)}</div>`}).join('');MC.paint()}
+$('shopBtn').onclick=()=>{if(PV){PV=null;MC.previewEnd();redraw()}renderShop();MC.modal('shopM',true)};
+function startPV(id){const t=tab,arr=(t==='skins'?SKINS:t==='lands'?LANDS:TRAILS),it=arr.find(x=>x.id===id),owned=V[t].includes(id);PV={tab:t,id};MC.modal('shopM',false);redraw();
+  MC.preview({name:it.name,price:it.p,owned,prize:it.prize,back:()=>{PV=null;redraw();renderShop();MC.modal('shopM',true)},
+    buy:()=>{PV=null;tab=t;if(!owned){if(!MC.spend(it.p)){redraw();return}V[t].push(id);MC.tone('win')}use(id)}})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderShop()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const arr=tab==='skins'?SKINS:tab==='lands'?LANDS:TRAILS;
+  if(b.dataset.buy){const it=arr.find(x=>x.id===b.dataset.buy);if(!MC.spend(it.p))return;V[tab].push(it.id);MC.tone('win');use(it.id)}else if(b.dataset.use)use(b.dataset.use);else if(b.dataset.pv)startPV(b.dataset.pv)});
+function use(id){if(tab==='skins')V.skin=id;else if(tab==='lands')V.land=id;else V.trail=id;save();renderShop();if(Z)drawBoard()}
+
+// ---------- start ----------
+$('lvName').textContent=`Level ${V.level}`;openMap();
+}
+</script>
+</body>
+</html>

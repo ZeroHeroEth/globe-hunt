@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Capsule Machine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* VOICE: a toy-shop prize machine that hands out real science facts.
+   IDEA: a gachapon capsule machine; each capsule holds a collectible fact card for the Space Album.
+   PICTURE: the big capsule machine itself; the album is a binder of card pockets.
+   COLOUR and TYPE: red machine, glass dome of bright capsules, page colours per set; Baloo 2.
+   LAYOUT: tabs (Machine / Album); machine centred with its button below; album pages stacked. */
+.top .back{padding:6px 14px}
+.views{display:flex;gap:8px;margin-bottom:14px}
+.views button{flex:1;min-height:52px;border-radius:16px;background:var(--panel);box-shadow:0 4px 0 #0003;font-weight:800;font-size:19px}
+.views button.on{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="btn back" href="index.html" aria-label="Back to Mission Control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+  <h1>Capsule Machine</h1>
+  <div class="chip" aria-label="Tickets"><span id="tsvg"></span><span data-tix>0</span></div>
+</header>
+<div class="views"><button data-v="machine" class="on">Machine</button><button data-v="album">Space Album</button></div>
+
+<style>
+.machine{display:grid;justify-items:center;gap:14px;padding:10px 0 20px}
+.mach{width:min(460px,86vw);height:auto;overflow:visible}
+#knob{transform-origin:200px 372px;transition:transform .9s cubic-bezier(.3,1.4,.6,1)}
+#knob.turn{transform:rotate(360deg)}
+#caps.jiggle{animation:jig .18s 5}
+@keyframes jig{50%{transform:translate(3px,-2px)}}
+#drop{opacity:0}
+#drop.fall{animation:fall 1s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(-40px)}70%{transform:translateY(0)}85%{transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+.turnBtn{min-height:64px;font-size:22px;padding:8px 26px;border-radius:20px}
+.turnBtn svg{width:30px;height:30px}
+.sub{color:#fff;font-weight:700;text-shadow:0 2px 0 #0006;text-align:center;margin:0}
+.need{color:#ffd8a8}
+</style>
+<section class="machine" id="vMachine">
+  <svg class="mach" viewBox="0 0 400 520" aria-hidden="true">
+    <defs><radialGradient id="dome" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".7" stop-color="#d0ebff" stop-opacity=".05"/><stop offset="1" stop-color="#a5d8ff" stop-opacity=".35"/></radialGradient>
+      <clipPath id="domeClip"><circle cx="200" cy="170" r="138"/></clipPath></defs>
+    <rect x="70" y="280" width="260" height="220" rx="28" fill="#e03131" stroke="#2b2540" stroke-width="6"/>
+    <rect x="96" y="300" width="208" height="40" rx="12" fill="#ffd43b" stroke="#2b2540" stroke-width="5"/>
+    <text x="200" y="328" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#2b2540">SPACE FACTS</text>
+    <rect x="150" y="430" width="100" height="54" rx="14" fill="#2b2540"/>
+    <rect x="160" y="440" width="80" height="34" rx="10" fill="#141a4a"/>
+    <circle cx="200" cy="170" r="140" fill="#cfe8ff" stroke="#2b2540" stroke-width="6"/>
+    <g clip-path="url(#domeClip)"><g id="caps"></g></g>
+    <circle cx="200" cy="170" r="140" fill="url(#dome)"/>
+    <ellipse cx="148" cy="96" rx="42" ry="20" fill="#fff" opacity=".55" transform="rotate(-30 148 96)"/>
+    <rect x="120" y="268" width="160" height="22" rx="8" fill="#c92a2a" stroke="#2b2540" stroke-width="5"/>
+    <g id="knob"><circle cx="200" cy="372" r="30" fill="#f8f9fa" stroke="#2b2540" stroke-width="5"/><rect x="190" y="346" width="20" height="52" rx="8" fill="#adb5bd" stroke="#2b2540" stroke-width="4"/></g>
+    <g id="drop"><circle cx="200" cy="456" r="15" fill="#ffd43b" stroke="#2b2540" stroke-width="4"/><path d="M185 456h30" stroke="#2b2540" stroke-width="4"/></g>
+  </svg>
+  <button class="btn hot turnBtn" id="turn">Turn the crank · <span id="tsvg2"></span>5</button>
+  <p class="sub" id="sub">Every capsule holds a real fact card for your Space Album.</p>
+</section>
+
+<style>
+.album{display:none;gap:18px}
+.album.on{display:grid}
+.page{background:var(--panel);border-radius:26px;padding:14px;box-shadow:0 6px 0 #0003;border-top:10px solid var(--pc)}
+.page h2{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+.page .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.page .cnt{font-weight:800;color:var(--soft)}
+.page .prz{font-size:14px;font-weight:700;color:var(--soft);margin:0 0 10px}
+.page .prz.won{color:var(--good)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.fc{position:relative;border-radius:16px;background:var(--pc);padding:6px 6px 8px;display:grid;gap:4px;justify-items:center;color:#fff;box-shadow:0 4px 0 #0003;overflow:hidden}
+.fc svg,.fc img{display:block;width:100%;aspect-ratio:1;border-radius:11px;background:#fff1;object-fit:cover}
+.fc b{font-size:14px;line-height:1.15;text-align:center}
+.fc .n{position:absolute;top:8px;right:8px;background:#fff;color:#2b2540;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px}
+.fc.empty{background:var(--panel2);color:var(--soft);box-shadow:inset 0 0 0 3px var(--line);min-height:150px;place-content:center}
+.fc.empty span{font-size:46px;font-weight:800;line-height:1}
+.fc.shiny::after,.bigcard.shiny::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#fff9 45%,#fff0 60%);background-size:250% 100%;animation:shine 2.2s infinite;pointer-events:none}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.fc.shiny{box-shadow:0 0 0 3px #ffd43b,0 4px 0 #0003}
+</style>
+<section class="album" id="vAlbum"></section>
+</div>
+
+<style>
+.reveal{text-align:center}
+.bigcard{position:relative;margin:4px auto 12px;width:min(300px,78vw);border-radius:24px;background:var(--pc);padding:12px;color:#fff;box-shadow:0 8px 0 #0004;overflow:hidden;animation:flip .6s}
+@keyframes flip{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+.bigcard svg,.bigcard img{display:block;width:100%;aspect-ratio:1;border-radius:16px;background:#fff1;object-fit:cover}
+.credit{font-size:13px;color:var(--soft);font-weight:600;margin:-4px 0 8px}
+.bigcard h3{margin:8px 0 0;font-size:28px;color:#fff}
+.rar{display:inline-block;margin-top:4px;background:#fff;color:#2b2540;border-radius:999px;padding:0 12px;font-weight:800;font-size:14px}
+.fact{font-size:20px;font-weight:700;line-height:1.35;margin:6px 0 10px;text-wrap:balance}
+.badge{display:inline-block;font-weight:800;font-size:18px;border-radius:12px;padding:4px 14px;margin-bottom:8px}
+.badge.new{background:#d3f9d8;color:#2b8a3e}.badge.dup{background:#fff3bf;color:#8a5a00}
+.won{background:#e5dbff;border-radius:16px;padding:8px 12px;font-weight:800;margin:6px 0}
+.rrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+</style>
+<div class="modal" id="revM" role="dialog" aria-modal="true" data-sticky><div class="card reveal" id="rev"></div></div>
+
+<script src="pics.js"></script>
+<script src="art.js"></script>
+<script src="cards.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$('tsvg').innerHTML=MC.ticketSvg;$('tsvg2').innerHTML=MC.ticketSvg.replace('<svg ','<svg style="width:26px;height:26px;vertical-align:-6px" ');
+const KEY='mc-album-v1',COST=5,DUP=2,PAGE_BONUS=10;
+let A=Object.assign({cards:{},pages:{}},MC.read(KEY)||{});
+const save=()=>MC.write(KEY,A);
+const page=id=>ALBUM.pages.find(p=>p.id===id);
+const art=(c,alt)=>ALBUM.photos.includes(c.id)?`<img src="photos/${c.id}.jpg" alt="${alt?MC.esc(c.name):''}" loading="lazy" decoding="async">`:pic(c.id);
+
+// capsules in the dome
+const cols=['#ffd43b','#4dabf7','#51cf66','#f783ac','#ff922b','#9775fa','#e7f5ff'];
+$('caps').innerHTML=Array.from({length:26},(_,i)=>{const x=80+((i*53)%240),y=200+((i*37)%110)-(i>13?60:0),c=cols[i%7];
+  return `<g transform="rotate(${(i*47)%180} ${x} ${y})"><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#2b2540" stroke-width="4"/><path d="M${x-24} ${y}h48" stroke="#2b2540" stroke-width="4"/><path d="M${x-24} ${y}a24 24 0 0 0 48 0z" fill="#fff" opacity=".9"/></g>`}).join('');
+
+// tabs
+function view(v){document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('vMachine').style.display=v==='machine'?'grid':'none';$('vAlbum').classList.toggle('on',v==='album');if(v==='album')renderAlbum();history.replaceState(null,'',v==='album'?'#album':'#')}
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+// drawing a card: 25% rare; half the time it favours a card he doesn't have yet
+function draw(){const rare=Math.random()<.25,tier=ALBUM.cards.filter(c=>!!c.r===rare);
+  const missing=tier.filter(c=>!A.cards[c.id]);const pool=missing.length&&Math.random()<.5?missing:tier;
+  return {card:pool[Math.random()*pool.length|0],shiny:Math.random()<.06}}
+let busy=false;
+function paintTurn(){const ok=MC.tickets()>=COST;$('turn').disabled=!ok||busy;$('sub').innerHTML=ok?'Every capsule holds a real fact card for your Space Album.':`<span class="need">You need ${COST-MC.tickets()} more ticket${COST-MC.tickets()>1?'s':''}. Play a game to earn more!</span>`}
+$('turn').onclick=()=>{if(busy||!MC.spend(COST))return;busy=true;paintTurn();MC.tone('crank');
+  const k=$('knob');k.classList.remove('turn');void k.getBoundingClientRect();k.classList.add('turn');
+  const c=$('caps');c.classList.remove('jiggle');void c.getBoundingClientRect();c.classList.add('jiggle');
+  const {card,shiny}=draw();const d=$('drop');d.querySelector('circle').setAttribute('fill',cols[Math.random()*6|0]);
+  setTimeout(()=>{d.classList.remove('fall');void d.getBoundingClientRect();d.classList.add('fall')},700);
+  setTimeout(()=>{MC.tone('pop');give(card,shiny);d.classList.remove('fall');k.classList.remove('turn');busy=false;paintTurn()},1900)};
+
+function give(card,shiny){const had=A.cards[card.id];let msg,bonus=0,prizeTxt='';
+  if(had){had.n++;if(shiny&&!had.shiny){had.shiny=true;msg='<span class="badge new">Shiny version! New sparkle!</span>'}else{bonus=DUP;msg=`<span class="badge dup">You have this one. +${DUP} tickets back!</span>`}}
+  else{A.cards[card.id]={n:1,shiny};msg='<span class="badge new">New card!</span>'}
+  const pg=page(card.page);
+  if(!A.pages[pg.id]&&ALBUM.cards.filter(c=>c.page===pg.id).every(c=>A.cards[c.id])){A.pages[pg.id]=true;grant(pg.prize);bonus+=PAGE_BONUS;prizeTxt=`<div class="won">Page complete! You won the ${MC.esc(pg.prize.name)} and ${PAGE_BONUS} bonus tickets!</div>`;MC.confetti();MC.tone('win')}
+  save();if(bonus)MC.add(bonus);
+  showCard(card,{msg,prizeTxt,shiny:A.cards[card.id].shiny&&shiny||shiny,again:true})}
+function grant(p){if(p.game==='fuel'||p.game==='word'){const key=p.game==='fuel'?'mc-fuel-v1':'mc-word-v1';const w=MC.read(key)||{};w[p.kind]=w[p.kind]||(p.kind==='rockets'?['classic']:['fire']);if(!w[p.kind].includes(p.id))w[p.kind].push(p.id);MC.write(key,w)}
+  else{const g=MC.read('globe-hunt-v1')||{};g[p.kind]=g[p.kind]||(p.kind==='bgs'?['space']:['classic']);if(!g[p.kind].includes(p.id))g[p.kind].push(p.id);MC.write('globe-hunt-v1',g)}}
+function showCard(card,o){const pg=page(card.page),rar=o.shiny?'Shiny':card.r?'Rare':'Common';
+  $('rev').innerHTML=`${o.msg||''}<div class="bigcard${o.shiny?' shiny':''}" style="--pc:${pg.color}">${art(card,1)}<h3>${MC.esc(card.name)}</h3><span class="rar">${rar}</span></div>
+    <p class="fact">${MC.esc(card.fact)}</p>${ALBUM.credits[card.id]?`<p class="credit">Photo: ${MC.esc(ALBUM.credits[card.id])}</p>`:''}${o.prizeTxt||''}
+    <div class="rrow"><button class="btn" id="rRead">Read it again</button>${o.again?`<button class="btn hot" id="rAgain"${MC.tickets()<COST?' disabled':''}>Turn again · 5</button><button class="btn" id="rAlbum">See album</button>`:'<button class="btn hot" id="rClose">Close</button>'}</div>`;
+  MC.modal('revM',true);const read=()=>MC.speak(`${card.name}. ${card.fact}`,.9);setTimeout(read,400);
+  $('rRead').onclick=read;
+  if(o.again){$('rAgain').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel();$('turn').click()};$('rAlbum').onclick=()=>{MC.modal('revM',false);view('album')}}
+  else $('rClose').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel()}}
+
+function renderAlbum(){$('vAlbum').innerHTML=ALBUM.pages.map(pg=>{const cs=ALBUM.cards.filter(c=>c.page===pg.id),got=cs.filter(c=>A.cards[c.id]).length;
+  return `<section class="page" style="--pc:${pg.color}"><div class="ph"><h2>${MC.esc(pg.name)}</h2><span class="cnt">${got} / ${cs.length}</span></div>
+   <p class="prz${A.pages[pg.id]?' won':''}">${A.pages[pg.id]?'Prize won: ':'Finish this page to win: '}${MC.esc(pg.prize.name)}</p>
+   <div class="cards">${cs.map(c=>{const h=A.cards[c.id];return h?`<button class="fc${h.shiny?' shiny':''}" data-id="${c.id}" style="--pc:${pg.color}">${art(c)}<b>${MC.esc(c.name)}</b>${h.n>1?`<span class="n">×${h.n}</span>`:''}</button>`:`<div class="fc empty"><span>?</span></div>`}).join('')}</div></section>`}).join('')}
+$('vAlbum').addEventListener('click',e=>{const b=e.target.closest('.fc[data-id]');if(!b)return;const c=ALBUM.cards.find(x=>x.id===b.dataset.id);showCard(c,{shiny:A.cards[c.id].shiny})});
+
+paintTurn();view(location.hash==='#album'?'album':'machine');
+window.addEventListener('hashchange',()=>view(location.hash==='#album'?'album':'machine'));
+window.addEventListener('pageshow',()=>{A=Object.assign({cards:{},pages:{}},MC.read(KEY)||{});paintTurn()});
+}
+</script>
+</body>
+</html>
