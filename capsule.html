@@ -31,37 +31,48 @@
 <div class="views"><button data-v="machine" class="on">Machine</button><button data-v="album">Space Album</button></div>
 
 <style>
-.machine{display:grid;justify-items:center;gap:14px;padding:10px 0 20px}
-.mach{width:min(460px,86vw);height:auto;overflow:visible}
+.machine{display:grid;justify-items:center;gap:14px;padding:4px 0 20px}
+.mwrap{width:min(440px,86vw)}
+.mwrap{position:relative;margin:0 auto;aspect-ratio:400/520}
+.mwrap svg,.mwrap canvas{position:absolute;inset:0;width:100%;height:100%}
 #knob{transform-origin:200px 372px;transition:transform .9s cubic-bezier(.3,1.4,.6,1)}
 #knob.turn{transform:rotate(360deg)}
-#caps.jiggle{animation:jig .18s 5}
-@keyframes jig{50%{transform:translate(3px,-2px)}}
-#drop{opacity:0}
-#drop.fall{animation:fall 1s ease-in forwards}
-@keyframes fall{0%{opacity:1;transform:translateY(-40px)}70%{transform:translateY(0)}85%{transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+.out{position:absolute;width:12%;aspect-ratio:1;left:44%;top:83%;pointer-events:none;opacity:0}
+.out .h{position:absolute;inset:0;border-radius:50%;transition:transform .5s cubic-bezier(.3,1.6,.6,1),opacity .5s}
+.out .top{clip-path:inset(0 0 50% 0);background:var(--cc);box-shadow:inset 0 0 0 3px #2b2540}
+.out .bot{clip-path:inset(50% 0 0 0);background:#fff;box-shadow:inset 0 0 0 3px #2b2540}
+.out .shine{position:absolute;left:22%;top:16%;width:26%;height:14%;border-radius:50%;background:#fff9;transform:rotate(-30deg)}
+.out.go{opacity:1;animation:roll 1.4s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes roll{0%{transform:translate(0,-40%) rotate(0)}35%{transform:translate(0,0) rotate(90deg)}70%{transform:translate(180%,0) rotate(400deg)}100%{transform:translate(150%,0) rotate(380deg)}}
+.out.wob{animation:wob .6s ease-in-out 2;transform:translate(150%,0) rotate(20deg)}
+@keyframes wob{25%{transform:translate(150%,0) rotate(5deg)}75%{transform:translate(150%,0) rotate(35deg)}}
+.out.pop .top{transform:translate(-30%,-120%) rotate(-50deg);opacity:0}
+.out.pop .bot{transform:translate(25%,80%) rotate(30deg);opacity:0}
+.burst{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff8 0 20%,#ffe06655 35%,#0000 65%);opacity:0;transition:transform .5s,opacity .6s}
+.out.pop .burst{transform:translate(-50%,-50%) scale(1.4);opacity:1}
 .turnBtn{min-height:64px;font-size:22px;padding:8px 26px;border-radius:20px}
 .turnBtn svg{width:30px;height:30px}
 .sub{color:#fff;font-weight:700;text-shadow:0 2px 0 #0006;text-align:center;margin:0}
 .need{color:#ffd8a8}
 </style>
 <section class="machine" id="vMachine">
-  <svg class="mach" viewBox="0 0 400 520" aria-hidden="true">
-    <defs><radialGradient id="dome" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".7" stop-color="#d0ebff" stop-opacity=".05"/><stop offset="1" stop-color="#a5d8ff" stop-opacity=".35"/></radialGradient>
-      <clipPath id="domeClip"><circle cx="200" cy="170" r="138"/></clipPath></defs>
-    <rect x="70" y="280" width="260" height="220" rx="28" fill="#e03131" stroke="#2b2540" stroke-width="6"/>
-    <rect x="96" y="300" width="208" height="40" rx="12" fill="#ffd43b" stroke="#2b2540" stroke-width="5"/>
-    <text x="200" y="328" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#2b2540">SPACE FACTS</text>
-    <rect x="150" y="430" width="100" height="54" rx="14" fill="#2b2540"/>
-    <rect x="160" y="440" width="80" height="34" rx="10" fill="#141a4a"/>
-    <circle cx="200" cy="170" r="140" fill="#cfe8ff" stroke="#2b2540" stroke-width="6"/>
-    <g clip-path="url(#domeClip)"><g id="caps"></g></g>
-    <circle cx="200" cy="170" r="140" fill="url(#dome)"/>
-    <ellipse cx="148" cy="96" rx="42" ry="20" fill="#fff" opacity=".55" transform="rotate(-30 148 96)"/>
-    <rect x="120" y="268" width="160" height="22" rx="8" fill="#c92a2a" stroke="#2b2540" stroke-width="5"/>
-    <g id="knob"><circle cx="200" cy="372" r="30" fill="#f8f9fa" stroke="#2b2540" stroke-width="5"/><rect x="190" y="346" width="20" height="52" rx="8" fill="#adb5bd" stroke="#2b2540" stroke-width="4"/></g>
-    <g id="drop"><circle cx="200" cy="456" r="15" fill="#ffd43b" stroke="#2b2540" stroke-width="4"/><path d="M185 456h30" stroke="#2b2540" stroke-width="4"/></g>
-  </svg>
+  <div class="mwrap" id="mwrap">
+    <svg viewBox="0 0 400 520" aria-hidden="true">
+      <defs><radialGradient id="dome" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".7" stop-color="#d0ebff" stop-opacity=".05"/><stop offset="1" stop-color="#a5d8ff" stop-opacity=".35"/></radialGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".5" stop-color="#e03131"/><stop offset="1" stop-color="#a61e1e"/></linearGradient></defs>
+      <rect x="70" y="280" width="260" height="220" rx="28" fill="url(#body)" stroke="#2b2540" stroke-width="6"/>
+      <rect x="96" y="300" width="208" height="40" rx="12" fill="#ffd43b" stroke="#2b2540" stroke-width="5"/>
+      <text x="200" y="328" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#2b2540">SPACE FACTS</text>
+      <rect x="150" y="430" width="160" height="54" rx="14" fill="#2b2540"/><rect x="160" y="440" width="140" height="34" rx="10" fill="#141a4a"/>
+      <circle cx="200" cy="170" r="140" fill="#cfe8ff" stroke="#2b2540" stroke-width="6"/>
+    </svg>
+    <canvas id="caps" width="800" height="1040"></canvas>
+    <svg viewBox="0 0 400 520" aria-hidden="true" style="pointer-events:none">
+      <circle cx="200" cy="170" r="140" fill="url(#dome)"/><ellipse cx="148" cy="96" rx="42" ry="20" fill="#fff" opacity=".5" transform="rotate(-30 148 96)"/>
+      <g id="knob"><circle cx="200" cy="372" r="30" fill="#f8f9fa" stroke="#2b2540" stroke-width="5"/><rect x="190" y="346" width="20" height="52" rx="8" fill="#adb5bd" stroke="#2b2540" stroke-width="4"/></g>
+    </svg>
+    <div class="out" id="out"><div class="burst"></div><div class="h bot"></div><div class="h top"></div><div class="shine"></div></div>
+  </div>
   <button class="btn hot turnBtn" id="turn">Turn the crank · <span id="tsvg2"></span>5</button>
   <p class="sub" id="sub">Every capsule holds a real fact card for your Space Album.</p>
 </section>
@@ -75,35 +86,50 @@
 .page .cnt{font-weight:800;color:var(--soft)}
 .page .prz{font-size:14px;font-weight:700;color:var(--soft);margin:0 0 10px}
 .page .prz.won{color:var(--good)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
-.fc{position:relative;border-radius:16px;background:var(--pc);padding:6px 6px 8px;display:grid;gap:4px;justify-items:center;color:#fff;box-shadow:0 4px 0 #0003;overflow:hidden}
-.fc svg,.fc img{display:block;width:100%;aspect-ratio:1;border-radius:11px;background:#fff1;object-fit:cover}
-.fc b{font-size:14px;line-height:1.15;text-align:center}
-.fc .n{position:absolute;top:8px;right:8px;background:#fff;color:#2b2540;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px}
-.fc.empty{background:var(--panel2);color:var(--soft);box-shadow:inset 0 0 0 3px var(--line);min-height:150px;place-content:center}
-.fc.empty span{font-size:46px;font-weight:800;line-height:1}
-.fc.shiny::after,.bigcard.shiny::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#fff9 45%,#fff0 60%);background-size:250% 100%;animation:shine 2.2s infinite;pointer-events:none}
-@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
-.fc.shiny{box-shadow:0 0 0 3px #ffd43b,0 4px 0 #0003}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.slot{position:relative}
+.slot .n{position:absolute;top:-6px;right:-6px;z-index:3;background:#fff;color:#2b2540;border-radius:999px;font-size:13px;font-weight:800;padding:1px 8px;box-shadow:0 2px 0 #0003}
+.emptyc{aspect-ratio:3/4.9;border-radius:18px;background:var(--panel2);color:var(--soft);box-shadow:inset 0 0 0 3px var(--line);display:grid;place-content:center;font-size:52px;font-weight:800}
+#bigV{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:#0b1033cc;transition:background .35s}
+#bigV.on{display:grid}#bigV.fade{background:#0b103300}
+#bigV .hold{width:min(92vw,calc(86vh * 3 / 4.9),520px);transition:transform .38s cubic-bezier(.3,1.15,.5,1);transform-origin:0 0}
+#bigV .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:#2b2540;font:800 30px/1 inherit;box-shadow:0 5px 0 #0004;cursor:pointer}
+#bigV .x.hide{opacity:0}
+#bigV .hint{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-weight:700;opacity:.85}
+.c3{perspective:800px;touch-action:none;cursor:pointer;-webkit-touch-callout:none}
+.c3 img{-webkit-user-drag:none;pointer-events:none}
+.c3 .in{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1);aspect-ratio:3/4.9;transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--flip,0deg)))}
+.c3.drag .in{transition:transform .08s linear}
+.c3.flipped{--flip:180deg}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 8px 18px #0005}
+.front{background:var(--pc);padding:5%;display:flex;flex-direction:column;gap:0;color:#fff;text-align:center;container-type:inline-size}
+.front>*{flex:none}
+.front .fx{font-size:5.8cqw;line-height:1.22;font-weight:600;padding:0 2cqw}
+.front .art{border-radius:12px;overflow:hidden;aspect-ratio:1;width:100%}
+.front .art img,.front .art svg{display:block;width:100%;height:100%;object-fit:cover}
+.front b{font-size:9cqw;line-height:1.1;padding-bottom:2.5cqw;border-bottom:2px solid #fff8;margin:4cqw 6cqw 3.5cqw}
+.bk{transform:rotateY(180deg);background:var(--pc);padding:2.5%}
+.bk .zoom{width:100%;height:100%;border-radius:15px;overflow:hidden;position:relative}
+.bk .zoom img,.bk .zoom svg{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.6);transform-origin:var(--zo,50% 45%)}
+.glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),#fff4 0%,#fff1 22%,#fff0 40%);opacity:calc(var(--go,0)*.7);transition:opacity .3s}
+.holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:calc(var(--go,0)*.6 + .22);
+  background:repeating-linear-gradient(115deg,#ff6b6b 0%,#ffd43b 7%,#51cf66 14%,#4dabf7 21%,#cc5de8 28%,#ff6b6b 35%);background-size:300% 300%;background-position:var(--hx,50%) var(--hy,50%)}
+.sparkle{position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,#0000),radial-gradient(1.5px 1.5px at 70% 20%,#fff,#0000),radial-gradient(2px 2px at 40% 75%,#fff,#0000),radial-gradient(1.5px 1.5px at 85% 60%,#fff,#0000);opacity:var(--go,0)}
 </style>
 <section class="album" id="vAlbum"></section>
 </div>
 
 <style>
 .reveal{text-align:center}
-.bigcard{position:relative;margin:4px auto 12px;width:min(300px,78vw);border-radius:24px;background:var(--pc);padding:12px;color:#fff;box-shadow:0 8px 0 #0004;overflow:hidden;animation:flip .6s}
-@keyframes flip{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
-.bigcard svg,.bigcard img{display:block;width:100%;aspect-ratio:1;border-radius:16px;background:#fff1;object-fit:cover}
+#revCard{width:min(290px,72vw,calc((100vh - 260px) * 3 / 4.9));margin:4px auto 12px}
 .credit{font-size:13px;color:var(--soft);font-weight:600;margin:-4px 0 8px}
-.bigcard h3{margin:8px 0 0;font-size:28px;color:#fff}
-.rar{display:inline-block;margin-top:4px;background:#fff;color:#2b2540;border-radius:999px;padding:0 12px;font-weight:800;font-size:14px}
-.fact{font-size:20px;font-weight:700;line-height:1.35;margin:6px 0 10px;text-wrap:balance}
 .badge{display:inline-block;font-weight:800;font-size:18px;border-radius:12px;padding:4px 14px;margin-bottom:8px}
 .badge.new{background:#d3f9d8;color:#2b8a3e}.badge.dup{background:#fff3bf;color:#8a5a00}
 .won{background:#e5dbff;border-radius:16px;padding:8px 12px;font-weight:800;margin:6px 0}
 .rrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 </style>
 <div class="modal" id="revM" role="dialog" aria-modal="true" data-sticky><div class="card reveal" id="rev"></div></div>
+<div id="bigV" aria-modal="true" role="dialog"><button class="x" id="bigX" aria-label="Close">×</button><div class="hold" id="bigH"></div><div class="hint">Tap the card to flip it</div></div>
 
 <script src="pics.js"></script>
 <script src="art.js"></script>
@@ -117,12 +143,54 @@ const KEY='mc-album-v1',COST=5,DUP=2,PAGE_BONUS=10;
 let A=Object.assign({cards:{},pages:{}},MC.read(KEY)||{});
 const save=()=>MC.write(KEY,A);
 const page=id=>ALBUM.pages.find(p=>p.id===id);
-const art=(c,alt)=>ALBUM.photos.includes(c.id)?`<img src="photos/${c.id}.jpg" alt="${alt?MC.esc(c.name):''}" loading="lazy" decoding="async">`:pic(c.id);
+const art=(c,alt)=>ALBUM.photos.includes(c.id)?`<img src="photos/${c.id}.jpg" alt="${alt?MC.esc(c.name):''}" loading="lazy" decoding="async" draggable="false">`:pic(c.id);
 
-// capsules in the dome
-const cols=['#ffd43b','#4dabf7','#51cf66','#f783ac','#ff922b','#9775fa','#e7f5ff'];
-$('caps').innerHTML=Array.from({length:26},(_,i)=>{const x=80+((i*53)%240),y=200+((i*37)%110)-(i>13?60:0),c=cols[i%7];
-  return `<g transform="rotate(${(i*47)%180} ${x} ${y})"><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#2b2540" stroke-width="4"/><path d="M${x-24} ${y}h48" stroke="#2b2540" stroke-width="4"/><path d="M${x-24} ${y}a24 24 0 0 0 48 0z" fill="#fff" opacity=".9"/></g>`}).join('');
+// fact cards: tilt, shine, tap to see big, tap big card to flip
+const kindOf=id=>{const h=A.cards[id],c=ALBUM.cards.find(x=>x.id===id);return h&&h.shiny?'Shiny':c&&c.r?'Rare':'Common'};
+function cardHTML(c,kind){const pg=page(c.page);return `<div class="c3" data-id="${c.id}" data-kind="${kind}"><div class="in">
+  <div class="face front" style="--pc:${pg.color}"><div class="art">${art(c,1)}</div><b>${MC.esc(c.name)}</b><span class="fx">${MC.esc(c.fact)}</span>${kind==='Shiny'?'<div class="holo"></div><div class="sparkle"></div>':''}<div class="glare"></div></div>
+  <div class="face bk" style="--pc:${pg.color}"><div class="zoom">${art(c)}</div>${kind==='Shiny'?'<div class="holo"></div>':''}<div class="glare"></div></div></div></div>`}
+const cardBy=id=>ALBUM.cards.find(c=>c.id===id);
+function bindCard(el){let down=null,moved=0;
+  const set=(e)=>{const r=el.getBoundingClientRect(),px=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),py=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+    el.style.setProperty('--ry',((px-.5)*34).toFixed(1)+'deg');el.style.setProperty('--rx',(-(py-.5)*34).toFixed(1)+'deg');
+    el.style.setProperty('--mx',(px*100).toFixed(0)+'%');el.style.setProperty('--my',(py*100).toFixed(0)+'%');
+    el.style.setProperty('--hx',(px*100).toFixed(0)+'%');el.style.setProperty('--hy',(py*100).toFixed(0)+'%');el.style.setProperty('--go',1)};
+  el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};moved=0;el.setPointerCapture(e.pointerId);el.classList.add('drag');set(e)});
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!down){set(e);return}if(!down)return;moved+=Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y);down={x:e.clientX,y:e.clientY};set(e)});
+  const end=()=>{const tap=down&&moved<10;down=null;el.classList.remove('drag');['--rx','--ry'].forEach(k=>el.style.setProperty(k,'0deg'));el.style.setProperty('--go',0);if(tap){if(el.closest('#bigV'))el.classList.toggle('flipped');else openBig(el)}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!down){['--rx','--ry'].forEach(k=>el.style.setProperty(k,'0deg'));el.style.setProperty('--go',0)}})}
+let bigFrom=null;
+function openBig(el){const c=cardBy(el.dataset.id),kind=el.dataset.kind,V=$('bigV'),H=$('bigH');
+  H.innerHTML=cardHTML(c,kind);const big=H.firstElementChild;bindCard(big);
+  bigFrom=el;el.style.visibility='hidden';V.classList.add('on','fade');H.style.transition='none';
+  const a=el.getBoundingClientRect(),b=H.getBoundingClientRect(),k=a.width/b.width;
+  H.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${k})`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{H.style.transition='';H.style.transform='none';V.classList.remove('fade')}));MC.tone('pop');if(el.closest('#vAlbum'))setTimeout(()=>MC.speak(`${c.name}. ${c.fact}`,.9),300)}
+function closeBig(){const V=$('bigV'),H=$('bigH');if(!V.classList.contains('on'))return;if(bigFrom&&bigFrom.closest('#vAlbum')&&window.speechSynthesis)speechSynthesis.cancel();const el=bigFrom;
+  const big=H.firstElementChild;if(big)big.classList.remove('flipped');
+  const b=H.getBoundingClientRect(),a=el.getBoundingClientRect();
+  H.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`;V.classList.add('fade');
+  setTimeout(()=>{V.classList.remove('on','fade');H.innerHTML='';H.style.transform='';el.style.visibility=''},380)}
+$('bigX').onclick=closeBig;$('bigV').addEventListener('click',e=>{if(e.target.id==='bigV')closeBig()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
+
+// tumbling capsules (a small physics sim inside the dome)
+const cv=$('caps'),ctx=cv.getContext('2d'),S=2,CX=200,CY=170,DR=134,r=22;
+const COLS=['#ffd43b','#4dabf7','#51cf66','#f783ac','#ff922b','#9775fa'];
+let B=Array.from({length:18},(_,i)=>({x:CX-90+(i%6)*34,y:CY+40+Math.floor(i/6)*-40,vx:0,vy:0,a:Math.random()*6,c:COLS[i%6]}));
+let stir=0,last=0;
+function step(dt){for(const b of B){b.vy+=900*dt;if(stir>0){const dx=b.x-CX,dy=b.y-CY;b.vx+=-dy*7*dt*stir+(Math.random()-.5)*200*dt*stir;b.vy+=dx*7*dt*stir-260*dt*stir}b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/r}
+  for(let k=0;k<3;k++){for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const p=B[i],q=B[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01;if(d<2*r){const o=(2*r-d)/2,nx=dx/d,ny=dy/d;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;
+      const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(rv<0){const im=-(1.4)*rv/2;p.vx-=im*nx;p.vy-=im*ny;q.vx+=im*nx;q.vy+=im*ny}}}
+    for(const b of B){const dx=b.x-CX,dy=b.y-CY,d=Math.hypot(dx,dy);if(d>DR-r){const nx=dx/d,ny=dy/d;b.x=CX+nx*(DR-r);b.y=CY+ny*(DR-r);const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.45*vn*nx;b.vy-=1.45*vn*ny;b.vx*=.98;b.vy*=.98}}}}}
+function capsule(b){ctx.save();ctx.translate(b.x*S,b.y*S);ctx.rotate(b.a);const R=r*S;
+  ctx.beginPath();ctx.arc(0,0,R,Math.PI,0);ctx.fillStyle=b.c;ctx.fill();ctx.beginPath();ctx.arc(0,0,R,0,Math.PI);ctx.fillStyle='#fff';ctx.fill();
+  ctx.lineWidth=3*S/2;ctx.strokeStyle='#2b2540';ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-R,0);ctx.lineTo(R,0);ctx.stroke();
+  ctx.rotate(-b.a);ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.ellipse(-R*.35,-R*.4,R*.25,R*.13,-.5,0,7);ctx.fill();ctx.restore()}
+function frame(t){const dt=last?Math.min(.033,(t-last)/1000):0;last=t;for(let s=0;s<4;s++)step(dt/4);if(stir>0)stir=Math.max(0,stir-dt*.7);
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.save();ctx.beginPath();ctx.arc(CX*S,CY*S,(DR+3)*S,0,7);ctx.clip();B.forEach(capsule);ctx.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
 
 // tabs
 function view(v){document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('vMachine').style.display=v==='machine'?'grid':'none';$('vAlbum').classList.toggle('on',v==='album');if(v==='album')renderAlbum();history.replaceState(null,'',v==='album'?'#album':'#')}
@@ -135,11 +203,14 @@ function draw(){const rare=Math.random()<.25,tier=ALBUM.cards.filter(c=>!!c.r===
 let busy=false;
 function paintTurn(){const ok=MC.tickets()>=COST;$('turn').disabled=!ok||busy;$('sub').innerHTML=ok?'Every capsule holds a real fact card for your Space Album.':`<span class="need">You need ${COST-MC.tickets()} more ticket${COST-MC.tickets()>1?'s':''}. Play a game to earn more!</span>`}
 $('turn').onclick=()=>{if(busy||!MC.spend(COST))return;busy=true;paintTurn();MC.tone('crank');
-  const k=$('knob');k.classList.remove('turn');void k.getBoundingClientRect();k.classList.add('turn');
-  const c=$('caps');c.classList.remove('jiggle');void c.getBoundingClientRect();c.classList.add('jiggle');
-  const {card,shiny}=draw();const d=$('drop');d.querySelector('circle').setAttribute('fill',cols[Math.random()*6|0]);
-  setTimeout(()=>{d.classList.remove('fall');void d.getBoundingClientRect();d.classList.add('fall')},700);
-  setTimeout(()=>{MC.tone('pop');give(card,shiny);d.classList.remove('fall');k.classList.remove('turn');busy=false;paintTurn()},1900)};
+  const k=$('knob');k.classList.remove('turn');void k.getBoundingClientRect();k.classList.add('turn');stir=1.2;
+  const {card,shiny}=draw();
+  const pick=B.reduce((a,b)=>b.y>a.y?b:a);const o=$('out');o.style.setProperty('--cc',pick.c);o.className='out';
+  setTimeout(()=>{B=B.filter(b=>b!==pick);void o.offsetWidth;o.classList.add('go');MC.tone('tick')},1400);
+  setTimeout(()=>{o.classList.remove('go');o.classList.add('wob')},2850);
+  setTimeout(()=>{o.classList.add('pop');MC.tone('pop')},4000);
+  setTimeout(()=>{give(card,shiny);
+    setTimeout(()=>{o.className='out';if(B.length<12)B.push({x:CX,y:CY-100,vx:0,vy:0,a:0,c:COLS[Math.random()*6|0]});busy=false;paintTurn()},600)},4600)};
 
 function give(card,shiny){const had=A.cards[card.id];let msg,bonus=0,prizeTxt='';
   if(had){had.n++;if(shiny&&!had.shiny){had.shiny=true;msg='<span class="badge new">Shiny version! New sparkle!</span>'}else{bonus=DUP;msg=`<span class="badge dup">You have this one. +${DUP} tickets back!</span>`}}
@@ -150,20 +221,21 @@ function give(card,shiny){const had=A.cards[card.id];let msg,bonus=0,prizeTxt=''
   showCard(card,{msg,prizeTxt,shiny:A.cards[card.id].shiny&&shiny||shiny,again:true})}
 function grant(p){if(p.game==='fuel'||p.game==='word'){const key=p.game==='fuel'?'mc-fuel-v1':'mc-word-v1';const w=MC.read(key)||{};w[p.kind]=w[p.kind]||(p.kind==='rockets'?['classic']:['fire']);if(!w[p.kind].includes(p.id))w[p.kind].push(p.id);MC.write(key,w)}
   else{const g=MC.read('globe-hunt-v1')||{};g[p.kind]=g[p.kind]||(p.kind==='bgs'?['space']:['classic']);if(!g[p.kind].includes(p.id))g[p.kind].push(p.id);MC.write('globe-hunt-v1',g)}}
-function showCard(card,o){const pg=page(card.page),rar=o.shiny?'Shiny':card.r?'Rare':'Common';
-  $('rev').innerHTML=`${o.msg||''}<div class="bigcard${o.shiny?' shiny':''}" style="--pc:${pg.color}">${art(card,1)}<h3>${MC.esc(card.name)}</h3><span class="rar">${rar}</span></div>
-    <p class="fact">${MC.esc(card.fact)}</p>${ALBUM.credits[card.id]?`<p class="credit">Photo: ${MC.esc(ALBUM.credits[card.id])}</p>`:''}${o.prizeTxt||''}
+function showCard(card,o){const kind=o.shiny?'Shiny':card.r?'Rare':'Common';
+  $('rev').innerHTML=`${o.msg||''}<div id="revCard">${cardHTML(card,kind)}</div>${ALBUM.credits[card.id]?`<p class="credit">Photo: ${MC.esc(ALBUM.credits[card.id])}</p>`:''}${o.prizeTxt||''}
     <div class="rrow"><button class="btn" id="rRead">Read it again</button>${o.again?`<button class="btn hot" id="rAgain"${MC.tickets()<COST?' disabled':''}>Turn again · 5</button><button class="btn" id="rAlbum">See album</button>`:'<button class="btn hot" id="rClose">Close</button>'}</div>`;
-  MC.modal('revM',true);const read=()=>MC.speak(`${card.name}. ${card.fact}`,.9);setTimeout(read,400);
+  const el=$('revCard').firstElementChild;bindCard(el);
+  if(o.again){el.classList.add('flipped');MC.modal('revM',true);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('flipped')));MC.tone('win')}else MC.modal('revM',true);
+  const read=()=>MC.speak(`${card.name}. ${card.fact}`,.9);setTimeout(read,500);
   $('rRead').onclick=read;
-  if(o.again){$('rAgain').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel();$('turn').click()};$('rAlbum').onclick=()=>{MC.modal('revM',false);view('album')}}
+  if(o.again){$('rAgain').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel();$('turn').click()};$('rAlbum').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel();view('album')}}
   else $('rClose').onclick=()=>{MC.modal('revM',false);speechSynthesis&&speechSynthesis.cancel()}}
 
 function renderAlbum(){$('vAlbum').innerHTML=ALBUM.pages.map(pg=>{const cs=ALBUM.cards.filter(c=>c.page===pg.id),got=cs.filter(c=>A.cards[c.id]).length;
   return `<section class="page" style="--pc:${pg.color}"><div class="ph"><h2>${MC.esc(pg.name)}</h2><span class="cnt">${got} / ${cs.length}</span></div>
    <p class="prz${A.pages[pg.id]?' won':''}">${A.pages[pg.id]?'Prize won: ':'Finish this page to win: '}${MC.esc(pg.prize.name)}</p>
-   <div class="cards">${cs.map(c=>{const h=A.cards[c.id];return h?`<button class="fc${h.shiny?' shiny':''}" data-id="${c.id}" style="--pc:${pg.color}">${art(c)}<b>${MC.esc(c.name)}</b>${h.n>1?`<span class="n">×${h.n}</span>`:''}</button>`:`<div class="fc empty"><span>?</span></div>`}).join('')}</div></section>`}).join('')}
-$('vAlbum').addEventListener('click',e=>{const b=e.target.closest('.fc[data-id]');if(!b)return;const c=ALBUM.cards.find(x=>x.id===b.dataset.id);showCard(c,{shiny:A.cards[c.id].shiny})});
+   <div class="cards">${cs.map(c=>{const h=A.cards[c.id];return h?`<div class="slot">${cardHTML(c,kindOf(c.id))}${h.n>1?`<span class="n">×${h.n}</span>`:''}</div>`:`<div class="emptyc">?</div>`}).join('')}</div></section>`}).join('');
+  document.querySelectorAll('#vAlbum .c3').forEach(bindCard)}
 
 paintTurn();view(location.hash==='#album'?'album':'machine');
 window.addEventListener('hashchange',()=>view(location.hash==='#album'?'album':'machine'));

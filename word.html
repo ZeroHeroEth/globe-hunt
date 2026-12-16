@@ -74,6 +74,8 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .scene{position:relative;border-radius:26px;overflow:hidden;min-height:470px;background:linear-gradient(#0b1033,#27307a 60%,#5b6bd6);box-shadow:0 6px 0 #0003}
 @media(min-width:900px){.scene{min-height:560px}}
 .scene svg.sky{position:absolute;inset:0;width:100%;height:100%}
+#p3d{position:absolute;pointer-events:none;clip-path:circle(50%);transition:filter .9s ease;touch-action:none}
+#p3d.drag{pointer-events:auto;cursor:grab}
 .knob .ptr{transition:transform .7s cubic-bezier(.3,1.5,.6,1);transform-box:view-box;transform-origin:0 0;transform:rotate(-120deg)}
 .knob.on .ptr{transform:rotate(120deg)}
 .knob .ring{opacity:0;transition:opacity .4s}.knob.on .ring{opacity:1}
@@ -82,6 +84,7 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 </style>
 <section class="scene" id="scene" aria-label="Telescope">
   <svg class="sky" id="sky" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet"></svg>
+  <canvas id="p3d" aria-hidden="true"></canvas>
 </section>
 </main>
 </div>
@@ -123,6 +126,7 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 
 <script src="pics.js"></script>
 <script src="art.js"></script>
+<script src="planets3d.js"></script>
 <script src="shared.js"></script>
 <script>
 {
@@ -183,8 +187,15 @@ function scopeSVG(t,id){const O='stroke="#2b2540" stroke-width="2.5" stroke-line
    ${t.sparkle?'<circle cx="10" cy="-6" r="1.6" fill="#fff"/><circle cx="34" cy="4" r="1.3" fill="#fff"/><circle cx="54" cy="-5" r="1.6" fill="#fff"/>':''}
    <path d="M-50 -9h110" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>`}
 let blurNow=9;
+let SP=null,spName='';
+function place3d(){const sc=$('scene'),c=$('p3d'),W=sc.clientWidth,H=sc.clientHeight,k=Math.min(W/300,H/420),ox=(W-300*k)/2,oy=(H-420*k)/2;
+  c.style.left=ox+60*k+'px';c.style.top=oy+22*k+'px';c.style.width=c.style.height=180*k+'px';return k}
+function setup3d(){const lv=LV[W.level-1],c=$('p3d');if(!(window.SPIN&&SPIN.has(lv.pic))){c.style.display='none';if(SP){SP.stop();SP=null;spName=''}return}
+  c.style.display='block';const k=place3d();if(spName!==lv.pic){if(SP)SP.stop();SP=SPIN.create(c,lv.pic);spName=lv.pic}SP.resize();SP.live=true;SP.start();c.style.filter=`blur(${(blurNow*k*.75).toFixed(1)}px)`}
+const roScene=new ResizeObserver(()=>{if(SP){place3d();SP.resize();const c=$('p3d');c.style.transition='none';c.style.filter=`blur(${(blurNow*place3d()*.75).toFixed(1)}px)`;requestAnimationFrame(()=>c.style.transition='')}});roScene.observe(document.getElementById('scene'));
 function drawScene(){const lv=LV[W.level-1],k=curK(),v=skyView(k,150,112,90,'vf'),done=R?R.fuel:0;blurNow=blurFor(done);
-  const planet=window.pic(lv.pic).replace('<svg ','<svg x="84" y="46" width="132" height="132" ').replace(/<rect width="120" height="120" rx="14" fill="url\(#[^)]+\)"\/>/,'');
+  const spin3d=window.SPIN&&SPIN.has(lv.pic);
+  const planet=spin3d?'':window.pic(lv.pic).replace('<svg ','<svg x="84" y="46" width="132" height="132" ').replace(/<rect width="120" height="120" rx="14" fill="url\(#[^)]+\)"\/>/,'');
   const st=Array.from({length:30},(_,i)=>`<circle cx="${(i*73)%300}" cy="${(i*131)%420}" r="${i%5?1:1.6}" fill="#fff" opacity="${.35+(i%3)*.2}"/>`).join('');
   $('sky').innerHTML=`<defs>${v.defs}<clipPath id="vfc"><circle cx="150" cy="112" r="90"/></clipPath><filter id="blurF" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur id="blurV" stdDeviation="${blurNow}"/></filter>
      <radialGradient id="lens" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
@@ -197,9 +208,9 @@ function drawScene(){const lv=LV[W.level-1],k=curK(),v=skyView(k,150,112,90,'vf'
    <g transform="translate(96 300) scale(.8)">${scopeSVG(curS(),'sc')}</g>
    <rect x="16" y="366" width="268" height="48" rx="16" fill="#11163d" stroke="#2b2540" stroke-width="3"/>
    <text x="150" y="362" text-anchor="middle" fill="#a5d8ff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="12" letter-spacing="1">FOCUS DIALS</text>
-   ${[0,1,2,3,4].map(i=>`<g class="knob${i<done?' on':''}" id="k${i}" transform="translate(${50+i*50} 390)"><circle r="19" fill="none" stroke="#51cf66" stroke-width="4" class="ring"/><circle r="15" fill="url(#kb)" stroke="#2b2540" stroke-width="2"/>${[-120,-60,0,60,120].map(a=>`<path d="M0 -15v4" stroke="#495057" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<g class="ptr"><path d="M0 2V-11" stroke="#e03131" stroke-width="3.5" stroke-linecap="round"/></g><circle r="3" fill="#495057"/></g>`).join('')}`}
+   ${[0,1,2,3,4].map(i=>`<g class="knob${i<done?' on':''}" id="k${i}" transform="translate(${50+i*50} 390)"><circle r="19" fill="none" stroke="#51cf66" stroke-width="4" class="ring"/><circle r="15" fill="url(#kb)" stroke="#2b2540" stroke-width="2"/>${[-120,-60,0,60,120].map(a=>`<path d="M0 -15v4" stroke="#495057" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<g class="ptr"><path d="M0 2V-11" stroke="#e03131" stroke-width="3.5" stroke-linecap="round"/></g><circle r="3" fill="#495057"/></g>`).join('')}`;setup3d()}
 const blurFor=n=>+(9*Math.pow(1-n/PER,1.25)).toFixed(2);
-function setBlur(to){const el=$('blurV');if(!el)return;const from=blurNow,t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
+function setBlur(to){if(SP){const k=place3d();blurNow=to;$('p3d').style.filter=`blur(${(to*k*.75).toFixed(1)}px)`;return}const el=$('blurV');if(!el)return;const from=blurNow,t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
   (function step(t){const k=Math.min(1,(t-t0)/d),e=1-(1-k)*(1-k);blurNow=from+(to-from)*e;el.setAttribute('stdDeviation',blurNow.toFixed(2));if(k<1)requestAnimationFrame(step)})(t0)}
 function turnDial(){const n=R.fuel,el=$('k'+(n-1));if(el)el.classList.add('on');setBlur(blurFor(n))}
 // ---------- round ----------
@@ -208,7 +219,7 @@ function pickWords(lv){const L=LV[lv-1],ok=w=>L.len.includes(Math.min(w.length,5
   const rev=Object.keys(W.review).filter(ok);const out=MC.shuffle(rev).slice(0,2);
   const pool=MC.shuffle(L.len.flatMap(n=>WORDS[n]).filter(w=>!out.includes(w)));
   while(out.length<PER&&pool.length)out.push(pool.pop());return MC.shuffle(out)}
-function startRound(lv){W.level=lv;save();R={lv,list:pickWords(lv),i:0,mistakes:0,fuel:0,streakMiss:0,scaffold:0};MC.modal('mapM',false);MC.modal('resM',false);
+function startRound(lv){if(SP)SP.draggable=false;$('p3d').classList.remove('drag');W.level=lv;save();R={lv,list:pickWords(lv),i:0,mistakes:0,fuel:0,streakMiss:0,scaffold:0};MC.modal('mapM',false);MC.modal('resM',false);
   $('lvName').textContent=LV[lv-1].name;drawScene();nextWord()}
 function nextWord(){const w=R.list[R.i],L=LV[R.lv-1],n=w.length;let blanks;
   if(L.full){blanks=[...Array(n).keys()];if(R.scaffold>0)blanks=blanks.slice(1)}
@@ -250,7 +261,7 @@ function finishWord(){const w=P.w,first=P.tries===0;
   save();R.fuel++;R.i++;turnDial();
   if(R.i>=R.list.length){renderDots();reveal()}else setTimeout(nextWord,250)}
 function reveal(){const lv=LV[R.lv-1];MC.tone('crank');
-  setTimeout(()=>{const t=$('pname');t.textContent=lv.name;t.classList.add('found');t.style.transformBox='fill-box';t.style.transformOrigin='center';
+  setTimeout(()=>{if(SP){SP.draggable=true;$('p3d').classList.add('drag')}const t=$('pname');t.textContent=lv.name;t.classList.add('found');t.style.transformBox='fill-box';t.style.transformOrigin='center';
     $('sparks').innerHTML=[0,45,90,135,180,225,270,315].map(a=>`<path d="M150 ${112-106}l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe066" transform="rotate(${a} 150 112)"/>`).join('');
     MC.tone('win');MC.speak(`You found ${lv.name}!`)},900);
   setTimeout(results,2800)}

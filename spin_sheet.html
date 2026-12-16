@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body style="margin:0;background:#0b1033;display:flex;flex-wrap:wrap;gap:8px;padding:8px">
+<script src="planets3d.js"></script><script>
+const names=['moon','mars','jupiter','saturn','uranus','neptune','pluto','earth'],out={};
+for(const n of names){const c=document.createElement('canvas');c.style.width=c.style.height='270px';c.style.background='#16205e';c.style.borderRadius='50%';document.body.appendChild(c);
+  let t0=performance.now();const s=SPIN.create(c,n);s.drawOnce();const first=performance.now()-t0;
+  t0=performance.now();for(let i=0;i<20;i++)s.drawOnce();out[n]=[first.toFixed(0),((performance.now()-t0)/20).toFixed(1)];}
+window.TIMES=out;</script></body></html>
