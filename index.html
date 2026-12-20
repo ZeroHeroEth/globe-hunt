@@ -76,14 +76,15 @@
 const $=id=>document.getElementById(id);
 $('tsvg').innerHTML=MC.ticketSvg;
 function render(){
-  const g=MC.read('globe-hunt-v1')||{},w=MC.read('mc-word-v1')||{},a=MC.read('mc-album-v1')||{},f=MC.read('mc-fuel-v1')||{},r=MC.read('mc-rover-v1')||{};
+  const g=MC.read('globe-hunt-v1')||{},w=MC.read('mc-word-v1')||{},a=MC.read('mc-album-v1')||{},f=MC.read('mc-fuel-v1')||{},r=MC.read('mc-rover-v1')||{},d=MC.read('mc-fossil-v1')||{};
   const nCards=Object.keys(a.cards||{}).length,tot=ALBUM.cards.length;
   const T=[
     {href:'globe.html',c:'#1d4e89',art:pic('earth'),h:'Globe Hunt',p:`Find the mystery country · ${(g.stats&&g.stats.wins)||0} wins`,tag:'Geography'},
     {href:'word.html',c:'#3b2f8f',art:pic('telescope'),h:'Word Scope',p:`Spell words to find planets · Planet ${w.unlocked||1} of 8`,tag:'Spelling'},
     {href:'fuel.html',c:'#d3f9d8',art:pic('fuel'),h:'Rocket Fuel',p:`Math missions · Mission ${f.unlocked||1} of 8`,tag:'Math'},
     {href:'rover.html',c:'#ffd8a8',art:pic('rover'),h:'Mars Rover',p:`Plan the path · Level ${r.unlocked||1} of 8`,tag:'Logic'},
-    {href:'capsule.html',c:'#ffd8e4',art:pic('gacha'),h:'Capsule Machine',p:'5 tickets for a fact card'},
+    {href:'fossil.html',c:'#ffe8cc',art:pic('fossil'),h:'Fossil Dig',p:`Dig up and rebuild real fossils · ${(d.museum||[]).length} of 8 found`,tag:'Puzzle'},
+    {href:'capsule.html',c:'#ffd8e4',art:pic('gacha'),h:'Mystery Machine',p:'Cards from every album page · 5 tickets'},
     {href:'capsule.html#album',c:'#e5dbff',art:pic('album'),h:'Space Album',p:`${nCards} of ${tot} cards`}];
   $('grid').innerHTML=T.map(t=>`<a class="tile${t.soon?' soon':''}" href="${t.href}"${t.soon?' aria-disabled="true"':''}>${t.tag?`<span class="tag">${t.tag}</span>`:''}<div class="art" style="--c:${t.c}">${t.art}</div><div class="txt"><h2>${t.h}</h2><p>${MC.esc(t.p)}</p></div></a>`).join('');
   MC.paint()}
@@ -98,7 +99,7 @@ gb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openParent()})
 const PLANETS=['Moon','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Deep Space'];
 function openParent(){
   const g=MC.read('globe-hunt-v1')||{},gs=g.stats||{},w=MC.read('mc-word-v1')||{},ws=w.stats||{},a=MC.read('mc-album-v1')||{};
-  const f=MC.read('mc-fuel-v1')||{},fs=f.stats||{},r=MC.read('mc-rover-v1')||{},rs=r.stats||{};
+  const f=MC.read('mc-fuel-v1')||{},fs=f.stats||{},r=MC.read('mc-rover-v1')||{},rs=r.stats||{},d=MC.read('mc-fossil-v1')||{};
   const nice=k=>{const [t,x,y]=k.split(':');return t==='count'?`count ${x}`:t==='add'?`${x} + ${y}`:t==='sub'?`${x} − ${y}`:`${x} + ? = ${y}`};
   const fMiss=Object.entries(fs.missed||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
   const missed=Object.entries(ws.missed||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
@@ -113,6 +114,7 @@ function openParent(){
     <div class="row"><label for="flvl" class="note">Unlock up to</label><select id="flvl">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${(f.unlocked||1)===i?' selected':''}>Mission ${i}</option>`).join('')}</select><button class="btn" id="flvlGo">Set</button></div></div>
   <div class="pbox"><h4>Mars Rover</h4><div class="stats"><div><b>${r.unlocked||1}</b><span>levels reached</span></div><div><b>${rs.solved||0}</b><span>puzzles solved</span></div><div><b>${rs.solved?Math.round(100*(rs.first||0)/rs.solved)+'%':'—'}</b><span>solved first try</span></div><div><b>${rs.crashes||0}</b><span>bumps (and fixes)</span></div></div>
     <div class="row"><label for="rlvl" class="note">Unlock up to</label><select id="rlvl">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${(r.unlocked||1)===i?' selected':''}>Level ${i}</option>`).join('')}</select><button class="btn" id="rlvlGo">Set</button></div></div>
+  <div class="pbox"><h4>Fossil Dig</h4><div class="stats"><div><b>${Math.min((d.top||0)+1,8)}</b><span>levels reached</span></div><div><b>${(d.museum||[]).length} / 8</b><span>fossils found</span></div><div><b>${Object.values(d.best||{}).filter(v=>v===3).length}</b><span>3-star digs</span></div></div></div>
   <div class="pbox"><h4>Globe Hunt</h4><div class="stats"><div><b>${gs.played||0}</b><span>played</span></div><div><b>${gs.wins||0}</b><span>wins</span></div><div><b>${gs.best||'—'}</b><span>fewest guesses</span></div><div><b>${g.mode==='all'?'All':'Big'}</b><span>countries mode</span></div></div></div>
   <div class="pbox"><h4>Space Album</h4><div class="stats"><div><b>${Object.keys(a.cards||{}).length} / ${ALBUM.cards.length}</b><span>cards collected</span></div><div><b>${(a.pages&&Object.keys(a.pages).length)||0} / ${ALBUM.pages.length}</b><span>pages finished</span></div></div></div>
   <div class="pbox"><h4>Start over</h4><div class="row"><button class="btn" id="rAll">Erase all progress</button><span id="rQ" hidden class="note">Erase every game, ticket and card? <button class="btn hot" id="rYes">Yes, erase</button></span></div></div>`;
@@ -122,7 +124,7 @@ function openParent(){
   $('flvlGo').onclick=()=>{setLv('mc-fuel-v1',+$('flvl').value);$('flvlGo').textContent='Done'};
   $('rlvlGo').onclick=()=>{setLv('mc-rover-v1',+$('rlvl').value);$('rlvlGo').textContent='Done'};
   $('rAll').onclick=()=>{$('rQ').hidden=false};
-  $('rYes').onclick=()=>{['globe-hunt-v1','mc-word-v1','mc-album-v1','mc-fuel-v1','mc-rover-v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});MC.setTickets(5);MC.modal('parent',false);render()};
+  $('rYes').onclick=()=>{['globe-hunt-v1','mc-word-v1','mc-album-v1','mc-fuel-v1','mc-rover-v1','mc-fossil-v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});MC.setTickets(5);MC.modal('parent',false);render()};
   MC.modal('parent',true)}
 }
 </script>
